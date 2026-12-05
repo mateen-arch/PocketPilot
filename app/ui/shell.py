@@ -1,4 +1,5 @@
 import streamlit as st
+from app.components.brand import set_favicon_state
 
 CSS = '''<style>
 :root{--ink:#182629;--muted:#5d6c6d;--paper:#f4f3ed;--card:#fffefa;--accent:#147d78;--line:#d9ded8;--safe:#16734c;--watch:#99620a;--risk:#b53f48}
@@ -16,6 +17,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e0a42b!important;out
 DISCLAIMER="PocketPilot is a research and educational prototype trained on aggregated public mobile-usage records. It estimates daily behavior patterns and should not be interpreted as an operating-system-level battery monitor."
 def inject_theme():
     st.markdown(CSS, unsafe_allow_html=True)
+    set_favicon_state("neutral")
     st.sidebar.toggle("Reduce motion", key="reduce_motion", value=True)
     dark = st.sidebar.toggle("Force dark appearance", key="dark_mode", value=False)
     if dark:

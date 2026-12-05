@@ -1,6 +1,7 @@
 import streamlit as st
 st.session_state['_pp_active_page']='p2_'
 from app.components.gauges import gauge_svg
+from app.components.brand import set_favicon_state
 from app.components.shap_panel import render_shap_panel
 from app.components.timeline import timeline_svg
 from app.state import get_artifacts, is_stale, make_record
@@ -58,11 +59,14 @@ if evaluate:
 record = st.session_state.get('p2_result')
 if record:
     snap = record.inputs_snapshot
-    if is_stale(record, inputs):
+    stale = is_stale(record, inputs)
+    if stale:
         st.warning('Inputs changed since this result. Press Evaluate goal to update.')
     result = record.engine_result
     forecast = result['forecast']
     survival = result['survival']
+    levels = [value.get('level', 'Watch') for value in forecast.get('risk', {}).values()]
+    set_favicon_state('watch' if stale else 'risk' if 'Likely exceed' in levels else 'watch' if 'Watch' in levels else 'safe')
     st.subheader('Survival assessment')
     (st.success if survival['expected_to_make_it'] else st.warning)(f"Verdict: {result['verdict']}")
     metrics = st.columns(4)

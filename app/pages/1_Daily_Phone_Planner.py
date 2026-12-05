@@ -8,6 +8,7 @@ from pocketpilot.inference.formatting import format_hours,format_probability,for
 from pocketpilot.inference.validation import validate_inputs
 from app.viewmodels import risk_view,plan_sentences
 from app.components.gauges import gauge_svg
+from app.components.brand import set_favicon_state
 from app.components.timeline import timeline_svg
 from app.components.shap_panel import render_shap_panel
 
@@ -58,8 +59,11 @@ if run:
   st.session_state.p1_result=make_record(inputs,result)
 record=st.session_state.get('p1_result')
 if record:
- if is_stale(record,inputs): st.warning('Inputs changed since this result. Press Forecast to update.')
+ stale=is_stale(record,inputs)
+ if stale: st.warning('Inputs changed since this result. Press Forecast to update.')
  r=record.engine_result; f=r['forecast']; s=r['survival']; st.subheader('Flight summary')
+ levels=[value.get('level','Watch') for value in f.get('risk',{}).values()]
+ set_favicon_state('watch' if stale else 'risk' if 'Likely exceed' in levels else 'watch' if 'Watch' in levels else 'safe')
  (st.success if s['expected_to_make_it'] else st.warning)(f"Verdict: {r['verdict']}")
  cols=st.columns(4); vals=[('Expected Survival Time',format_hours(s['hours_until_threshold'])),('P(Make It to Target)',format_probability(s['p_make_it'])),('Predicted Battery Drain',f"{f['predictions']['battery_mah']:.0f} mAh"),('Predicted Screen Time',f"{f['predictions']['screen_hours']:.1f} h")]
  for c,(label,value) in zip(cols,vals):c.metric(label,value)
