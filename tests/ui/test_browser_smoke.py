@@ -29,8 +29,12 @@ def test_local_chromium_navigation_and_mobile_layout():
             routes=['Home','Daily Phone Planner','Will I Make It','Digital Use Profile','Model Evaluation']
             for scheme in ['light','dark']:
                 page.emulate_media(color_scheme=scheme)
+                page.set_viewport_size({'width':1440,'height':900})
+                page.set_viewport_size({'width':390,'height':844})
                 for route in routes:
-                    if route!='Home':
+                    if route=='Home':
+                        page.goto(f'http://127.0.0.1:{port}',wait_until='domcontentloaded')
+                    else:
                         href=page.get_by_role('link',name=route).get_attribute('href')
                         page.goto(href,wait_until='domcontentloaded')
                         page.wait_for_timeout(350)
@@ -49,7 +53,7 @@ def test_local_chromium_navigation_and_mobile_layout():
             page.goto(href,wait_until='domcontentloaded');page.get_by_role('button',name='Evaluate goal').click();page.get_by_text('Survival assessment').wait_for(timeout=30000)
             if axe_path.exists():
                 page.add_script_tag(path=str(axe_path))
-                violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>v.id)}")
+                violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))}")
                 assert not violations,('Goal result state',violations)
             href=page.get_by_role('link',name='Digital Use Profile').get_attribute('href')
             page.goto(href,wait_until='domcontentloaded')
@@ -58,7 +62,7 @@ def test_local_chromium_navigation_and_mobile_layout():
             page.get_by_text('Average profile').wait_for(timeout=30000)
             if axe_path.exists():
                 page.add_script_tag(path=str(axe_path))
-                violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>v.id)}")
+                violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))}")
                 assert not violations,('Profile history state',violations)
             assert not remotes and not errors,(remotes,errors)
             browser.close()

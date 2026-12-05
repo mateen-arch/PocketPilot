@@ -113,7 +113,21 @@ The application provides five interactive modules in Streamlit navigation:
 - **Daily Phone Planner**: Forecast-driven resource management, battery survival estimation, 3 risk gauges, and minimal intervention plans.
 - **Will I Make It**: Goal-based battery survival estimation with remedial what-if scenario recommendations.
 - **Digital Use Profile**: Retrospective observed usage profiling (manual entry or multi-day CSV history) and centroid comparisons.
-- **Model Evaluation**: Read-only empirical benchmark tables, residual analysis, SHAP attribution stability, and automated test audits.
+- **Model Evaluation**: Read-only runtime metrics, residual analysis, SHAP stability, planner evaluation, and test audits.
+
+### Development checks and design evidence
+
+PowerShell commands from the repository root:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -q --cov=app --cov-report=term
+python e2e/screenshots.py
+python e2e/planner_screenshots.py
+python scripts/make_icons.py
+```
+
+For Chromium/axe checks, install Playwright's Chromium and the local `axe-core` test asset. The app itself does not load remote resources. Full setup and known design limits are in [docs/ui.md](docs/ui.md); current rebuild evidence is in [docs/ui-rebuild-report.md](docs/ui-rebuild-report.md).
 
 ### Deploying to Streamlit Community Cloud
 Checklist for deploying the application to Streamlit Community Cloud:

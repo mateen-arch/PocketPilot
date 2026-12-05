@@ -7,5 +7,5 @@
 | Dataset documentation | reports/metrics, Model Evaluation | Runtime CSV summary |
 | Evaluation and interpretation | Model Evaluation | Runtime comparison metrics and test plots |
 | Working Streamlit flow | streamlit_app.py, Planner | Streamlit navigation and engine call |
-| Testing evidence | reports/testing_evidence | To be generated |
-| Limitations | Home and profile | Simulated aggregate data and assumptions |
+| Testing evidence | reports/testing_evidence | 117-test full suite and coverage; boot, browser and axe checks |
+| Limitations | Home, forecasts, profile, docs/ui.md | Simulated aggregates, explicit assumptions, correlation and prototype disclaimer |

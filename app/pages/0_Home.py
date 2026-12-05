@@ -1,4 +1,5 @@
 import streamlit as st
+st.session_state['_pp_active_page']='home'
 from app.state import get_artifacts
 from pocketpilot import config
 from pathlib import Path

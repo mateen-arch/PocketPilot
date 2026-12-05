@@ -1,4 +1,5 @@
 import streamlit as st
+st.session_state['_pp_active_page']='p2_'
 from app.components.gauges import gauge_svg
 from app.components.shap_panel import render_shap_panel
 from app.components.timeline import timeline_svg

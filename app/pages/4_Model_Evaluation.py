@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import pandas as pd
 import streamlit as st
+st.session_state['_pp_active_page']='p4_'
 
 ROOT=Path(__file__).resolve().parents[2]
 

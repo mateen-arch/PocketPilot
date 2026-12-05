@@ -1,4 +1,5 @@
 import streamlit as st
+st.session_state['_pp_active_page']='p3_'
 import pandas as pd
 from app.components.profile_charts import percentile_svg,radar_svg
 from app.state import get_artifacts,is_stale,make_record
@@ -10,7 +11,7 @@ def parse_upload(raw:bytes):
     return parse_history_csv(raw)
 
 st.title('Digital Use Profile')
-st.caption('Look back at daily patterns in the reference data. Profiles are retrospective and never feed a forecast.')
+st.markdown('<p style="color:var(--ink)">Look back at daily patterns in the reference data. Profiles are retrospective and never feed a forecast.</p>',unsafe_allow_html=True)
 manual,history=st.tabs(['Manual entry','CSV history'])
 with manual:
     with st.form('p3_manual_form'):

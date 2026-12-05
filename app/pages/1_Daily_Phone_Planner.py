@@ -1,4 +1,5 @@
 import streamlit as st
+st.session_state['_pp_active_page']='p1_'
 from app.state import get_artifacts,make_record,is_stale
 from app.presets import PRESETS
 from pocketpilot import config
