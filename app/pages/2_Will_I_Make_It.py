@@ -1,7 +1,6 @@
 import streamlit as st
 st.session_state['_pp_active_page']='p2_'
 from app.components.gauges import gauge_svg
-from app.components.brand import set_favicon_state
 from app.components.shap_panel import render_shap_panel
 from app.components.timeline import timeline_svg
 from app.state import get_artifacts, is_stale, make_record
@@ -13,10 +12,10 @@ from pocketpilot.inference.validation import validate_inputs
 
 DISCLAIMER = "PocketPilot is a research and educational prototype trained on aggregated public mobile-usage records. It estimates daily behavior patterns and should not be interpreted as an operating-system-level battery monitor."
 st.title('Will I Make It?')
-st.caption('Set the reserve and time you need. The forecast uses daily aggregate behavior, not live phone sensors.')
+st.markdown('<p style="color:var(--ink)">Set the reserve and time you need. The forecast uses daily aggregate behavior, not live phone sensors.</p>',unsafe_allow_html=True)
 with st.form('p2_goal_form'):
     left, middle, right = st.columns(3)
-    device = left.selectbox('Device', config.KNOWN_DEVICES, key='p2_device_model', index=config.KNOWN_DEVICES.index('Samsung Galaxy S21'))
+    device = left.pills('Device', options=config.KNOWN_DEVICES, default='Samsung Galaxy S21', key='p2_device_model', width='stretch')
     app_minutes = left.number_input('App use today (min)', 1, 1440, 240, key='p2_app_usage_min')
     apps = left.number_input('Apps installed', 0, 500, 45, key='p2_apps_installed')
     estimate_screen = left.checkbox('Estimate screen time', key='p2_estimate_screen')
@@ -65,8 +64,6 @@ if record:
     result = record.engine_result
     forecast = result['forecast']
     survival = result['survival']
-    levels = [value.get('level', 'Watch') for value in forecast.get('risk', {}).values()]
-    set_favicon_state('watch' if stale else 'risk' if 'Likely exceed' in levels else 'watch' if 'Watch' in levels else 'safe')
     st.subheader('Survival assessment')
     (st.success if survival['expected_to_make_it'] else st.warning)(f"Verdict: {result['verdict']}")
     metrics = st.columns(4)
@@ -104,7 +101,7 @@ if record:
         alternatives = planner.get('alternatives')
         if alternatives is not None and not alternatives.empty:
             st.markdown('#### Alternative scenarios')
-            st.dataframe(alternatives, hide_index=True)
+            st.table(alternatives, hide_index=True, width='stretch')
     with st.expander('Assumptions and model limits'):
         for item in survival.get('assumptions', []):
             st.write(f'Assumption: {item}')

@@ -1,8 +1,10 @@
 """Read-only model evaluation from repository-generated artifacts."""
 from pathlib import Path
 import json
+import html
 import pandas as pd
 import streamlit as st
+from app.insights.theme_figures import themed_figure_bytes
 st.session_state['_pp_active_page']='p4_'
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -29,8 +31,8 @@ def show_table(filename,caption):
         st.error(f'Evidence file not found: reports/metrics/{filename}. Regenerate it with the project evaluation scripts in scripts/.')
         return None
     frame=read_csv(filename)
-    st.caption(caption)
-    st.dataframe(frame,hide_index=True,width='stretch')
+    st.markdown(f'<p style="color:var(--ink)">{html.escape(caption)}</p>',unsafe_allow_html=True)
+    st.table(frame,hide_index=True,width='stretch')
     return frame
 
 def show_figure(filename,caption):
@@ -38,7 +40,10 @@ def show_figure(filename,caption):
     if not path.is_file():
         st.error(f'Evidence figure not found: reports/figures/{filename}. Regenerate it with the project evaluation scripts in scripts/.')
         return
-    st.image(str(path),caption=f'{caption} Image description: {caption}',width='stretch')
+    active_theme=getattr(st.context,'theme',{}) or {}
+    dark=active_theme.get('type')=='dark' or st.session_state.get('dark_mode',False)
+    st.image(themed_figure_bytes(path.read_bytes(),dark),alt=caption,width='stretch')
+    st.markdown(f'<p style="color:var(--ink)">{html.escape(caption)}</p>',unsafe_allow_html=True)
 
 def regression(task,label,unit,metadata):
     st.subheader(label)
@@ -60,7 +65,7 @@ def regression(task,label,unit,metadata):
 
 def render():
     st.title('Model Evaluation')
-    st.caption('Evidence and measured performance from the training and evaluation outputs. Lower error is better; interval coverage measures uncertainty calibration.')
+    st.markdown('<p style="color:var(--ink)">Evidence and measured performance from the training and evaluation outputs. Lower error is better; interval coverage measures uncertainty calibration.</p>',unsafe_allow_html=True)
     tabs=st.tabs(['Dataset & limits','Regression models','Explainability','Profiles','Risk layer','What-if planner','Testing'])
     metadata=read_json()
     with tabs[0]:
@@ -107,7 +112,7 @@ def render():
             percentiles=sorted(all_risk['budget_percentile'].dropna().unique().tolist())
             chosen=st.select_slider('Budget percentile',options=percentiles,key='risk_p_filter')
             st.caption('Classification precision, recall, F1 and Brier score depend on the selected budget percentile.')
-            st.dataframe(all_risk[all_risk['budget_percentile']==chosen],hide_index=True,width='stretch')
+            st.table(all_risk[all_risk['budget_percentile']==chosen],hide_index=True,width='stretch')
         else:
             all_risk=pd.DataFrame();st.error('Evidence file not found: reports/metrics/risk_classification.csv. Regenerate it with the project risk evaluation script.')
         show_table('risk_calibration.csv','Predicted overrun probabilities compared with observed rates.')

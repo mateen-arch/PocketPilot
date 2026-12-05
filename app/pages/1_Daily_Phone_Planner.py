@@ -8,12 +8,11 @@ from pocketpilot.inference.formatting import format_hours,format_probability,for
 from pocketpilot.inference.validation import validate_inputs
 from app.viewmodels import risk_view,plan_sentences
 from app.components.gauges import gauge_svg
-from app.components.brand import set_favicon_state
 from app.components.timeline import timeline_svg
 from app.components.shap_panel import render_shap_panel
 
-st.title('Daily Phone Planner'); st.caption('Forecast your daily totals and find a lower-effort plan against your battery, data and screen-time budgets.')
-p=st.selectbox('Example inputs',list(PRESETS),format_func=lambda k: PRESETS[k].get('label',k.title()),key='p1_preset_select')
+st.title('Daily Phone Planner'); st.markdown('<p style="color:var(--ink)">Forecast your daily totals and find a lower-effort plan against your battery, data and screen-time budgets.</p>',unsafe_allow_html=True)
+p=st.pills('Example inputs',options=list(PRESETS),default=next(iter(PRESETS)),format_func=lambda k: PRESETS[k].get('label',k.title()),key='p1_preset_select',width='stretch')
 if st.button('Apply preset',key='p1_apply_preset_btn'):
  values=PRESETS[p]
  mapping={'device_model':'device_model','app_usage_min':'app_usage_min','apps_installed':'apps_installed','screen_on_hours':'screen_on_hours','battery_capacity_mah':'battery_capacity_mah','current_battery_pct':'current_battery_pct','min_battery_pct':'min_battery_pct','current_hour':'current_hour','data_mb':'data_budget','screen_hours':'screen_budget'}
@@ -24,7 +23,7 @@ if st.button('Apply preset',key='p1_apply_preset_btn'):
  st.rerun()
 with st.form('planner'):
  a,b,c=st.columns(3)
- dev=a.selectbox('Device',config.KNOWN_DEVICES,key='p1_device_model',index=config.KNOWN_DEVICES.index('Samsung Galaxy S21'))
+ dev=a.pills('Device',options=config.KNOWN_DEVICES,default='Samsung Galaxy S21',key='p1_device_model',width='stretch')
  app=a.number_input('App use today (min)',1,1440,240,key='p1_app_usage_min')
  apps=a.number_input('Apps installed',0,500,45,key='p1_apps_installed')
  estimate=a.checkbox('Estimate screen time',key='p1_estimate_screen')
@@ -62,8 +61,6 @@ if record:
  stale=is_stale(record,inputs)
  if stale: st.warning('Inputs changed since this result. Press Forecast to update.')
  r=record.engine_result; f=r['forecast']; s=r['survival']; st.subheader('Flight summary')
- levels=[value.get('level','Watch') for value in f.get('risk',{}).values()]
- set_favicon_state('watch' if stale else 'risk' if 'Likely exceed' in levels else 'watch' if 'Watch' in levels else 'safe')
  (st.success if s['expected_to_make_it'] else st.warning)(f"Verdict: {r['verdict']}")
  cols=st.columns(4); vals=[('Expected Survival Time',format_hours(s['hours_until_threshold'])),('P(Make It to Target)',format_probability(s['p_make_it'])),('Predicted Battery Drain',f"{f['predictions']['battery_mah']:.0f} mAh"),('Predicted Screen Time',f"{f['predictions']['screen_hours']:.1f} h")]
  for c,(label,value) in zip(cols,vals):c.metric(label,value)
@@ -92,7 +89,7 @@ if record:
   alternatives=planner.get('alternatives')
   if alternatives is not None and not alternatives.empty:
    st.markdown('#### Other engine-scored options')
-   st.dataframe(alternatives,hide_index=True)
+   st.table(alternatives,hide_index=True,width='stretch')
  with st.expander('Assumptions and interpretation'):
   for assumption in s.get('assumptions',[]): st.write(f'Assumption: {assumption}')
   for assumption in r.get('plan',{}).get('assumptions_used',[]): st.write(f'Plan assumption: {assumption}')

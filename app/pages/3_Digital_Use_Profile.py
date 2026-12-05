@@ -42,7 +42,7 @@ with manual:
         st.markdown(radar_svg(record.inputs_snapshot,result['centroid_table'],label),unsafe_allow_html=True)
         compare=result['centroid_table'].copy()
         compare.loc['Your observed day']=[record.inputs_snapshot[m] for m in compare.columns]
-        st.dataframe(compare,hide_index=False)
+        st.table(compare,width='stretch')
         st.caption('The radar scales each measure against its highest value in the displayed comparison; the table shows original units.')
 with history:
     st.write('Upload daily aggregates. Required columns are app_usage_min, screen_on_hours, battery_mah and data_mb. An optional date column is accepted.')
@@ -56,10 +56,10 @@ with history:
             st.markdown(percentile_svg(result['average_profile']['percentile_report']),unsafe_allow_html=True)
             st.subheader('Share of days by profile')
             shares=pd.DataFrame([{'Persona':name,'Share of days':share} for name,share in result['label_shares'].items()])
-            st.dataframe(shares,hide_index=True)
+            st.table(shares,width='stretch')
             labels=pd.DataFrame({'Date':frame['date'] if 'date' in frame.columns else range(1,len(frame)+1),'Persona':result['row_labels']})
             st.subheader('Daily profile labels')
-            st.dataframe(labels,hide_index=True)
+            st.table(labels,width='stretch')
             st.download_button('Download row labels',labels.to_csv(index=False),file_name='pocketpilot_profile_labels.csv',mime='text/csv')
             metric_cols=['app_usage_min','screen_on_hours','battery_mah','data_mb']
             date_col='date' if 'date' in frame.columns else None
@@ -72,7 +72,7 @@ with history:
             fig.update_layout(height=620,legend_title_text='Neutral profile label')
             st.plotly_chart(fig,width='stretch')
             with st.expander('Rows and profile assignments'):
-                st.dataframe(pd.concat([frame.reset_index(drop=True),pd.DataFrame({'Persona':result['row_labels'],'Cluster':result['cluster_ids']})],axis=1),hide_index=True)
+                st.table(pd.concat([frame.reset_index(drop=True),pd.DataFrame({'Persona':result['row_labels'],'Cluster':result['cluster_ids']})],axis=1),width='stretch')
         except ValueError as error:
             st.error(f'Could not read this history: {error}')
 st.info('Profiles describe usage intensity in simulated reference data and are not a health or addiction assessment.')

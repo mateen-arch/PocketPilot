@@ -17,6 +17,7 @@ Milestone commits: `c2cd62a` Planner, `f05ea89` survival goal, `2cfd7d0` profile
 - Screenshots: 20 routed views at 390/1440 px in light/dark, plus 8 Planner input/result views. Generator scripts wait for rendered form/tab content.
 - Package: `scripts/package_submission.py` built and reopened a 7.01 MB archive containing 217 files; `tests/test_packaging.py` passed. The audit reports that the separate course report PDF/DOCX and slide deck PDF/PPTX are missing.
 - CSS is 3,524 bytes; the example gauge SVG is 657 bytes. Both are within the stated size budgets.
+- Shared Streamlit light/dark themes now style native dataframe cells; alert cards use the same theme card, text and border tokens. Chromium checks every alert card across all five routes in both themes.
 - Boot, navigation gate, stale-state behavior, page reset and real-engine contract tests are included in the 117-test suite.
 
 ## Implemented areas

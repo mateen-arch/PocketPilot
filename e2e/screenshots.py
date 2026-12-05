@@ -24,7 +24,9 @@ try:
      if name=='Daily Phone Planner':page.get_by_text('Battery daily budget (mAh)',exact=True).wait_for(timeout=30000)
      elif name=='Will I Make It':page.get_by_text('Minimum battery to keep (%)',exact=True).wait_for(timeout=30000)
      elif name=='Digital Use Profile':page.get_by_text('Classify observed days',exact=True).wait_for(timeout=30000)
-     else:page.get_by_role('tab',name='Dataset').wait_for(timeout=30000)
+     else:
+      page.get_by_role('tab',name='Dataset').wait_for(timeout=30000)
+      page.locator('[data-testid="stTable"]').first.wait_for(timeout=30000)
      page.wait_for_timeout(500);page.screenshot(path=str(OUT/f'{name.lower().replace(" ","-")}-{width}-{theme}.png'),full_page=True)
     page.close()
   browser.close()

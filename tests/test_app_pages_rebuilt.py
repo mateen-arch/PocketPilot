@@ -93,4 +93,4 @@ def test_model_evaluation_shows_interpreted_metric_tabs():
  assert 'lowest selected test MAE' in text and 'mean baseline' in text
  headings=' '.join(x.value for x in at.subheader)
  assert all(x in headings for x in ('Battery Drain','Data Consumption','Screen Time'))
- assert len(at.dataframe)>=10
+ assert len(at.table)>=10

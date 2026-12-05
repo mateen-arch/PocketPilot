@@ -29,6 +29,7 @@ def test_local_chromium_navigation_and_mobile_layout():
             routes=['Home','Daily Phone Planner','Will I Make It','Digital Use Profile','Model Evaluation']
             for scheme in ['light','dark']:
                 page.emulate_media(color_scheme=scheme)
+                expected_card_bg='rgb(24, 35, 33)' if scheme=='dark' else 'rgb(255, 254, 250)'
                 page.set_viewport_size({'width':1440,'height':900})
                 page.set_viewport_size({'width':390,'height':844})
                 for route in routes:
@@ -37,16 +38,30 @@ def test_local_chromium_navigation_and_mobile_layout():
                     else:
                         href=page.get_by_role('link',name=route).get_attribute('href')
                         page.goto(href,wait_until='domcontentloaded')
-                        page.wait_for_timeout(350)
+                        page.get_by_role('heading',name=route).wait_for(timeout=90000)
+                        if route in ('Daily Phone Planner','Will I Make It'):
+                            page.locator('[data-testid="stForm"] input').first.wait_for(timeout=30000)
+                        elif route=='Digital Use Profile':
+                            page.get_by_text('Classify observed days',exact=True).wait_for(timeout=30000)
+                        elif route=='Model Evaluation':
+                            page.get_by_role('tab',name='Dataset').wait_for(timeout=90000)
+                            page.locator('[data-testid="stTable"]').first.wait_for(timeout=90000)
+                        else:
+                            page.get_by_text('System status').wait_for(timeout=30000)
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),route
+                    card_backgrounds=page.locator('[data-testid="stAlertContainer"]').evaluate_all("els=>els.map(e=>getComputedStyle(e).backgroundColor)")
+                    assert all(color==expected_card_bg for color in card_backgrounds),(scheme,route,card_backgrounds)
+                    if route=='Model Evaluation':
+                        assert page.locator('[data-testid="stTable"]').count()>0,(scheme,route,'no themed evidence tables')
+                        page.wait_for_function("scheme=>{const p=document.querySelector('[data-testid=stCaptionContainer] p');return p&&getComputedStyle(p).color===(scheme==='dark'?'rgb(168, 182, 175)':'rgb(83, 100, 95)')}",arg=scheme,timeout=10000)
                     if axe_path.exists():
                         page.add_script_tag(path=str(axe_path))
-                        violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))}")
+                        violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary}))}))}")
                         assert not violations,(scheme,route,violations)
             href=page.get_by_role('link',name='Daily Phone Planner').get_attribute('href')
             page.goto(href,wait_until='domcontentloaded');page.get_by_role('button',name='Forecast').click();page.get_by_text('Flight summary').wait_for(timeout=30000)
-            page.wait_for_function("document.title in ['(OK) PocketPilot','(Watch) PocketPilot','(Risk) PocketPilot']",timeout=15000)
-            assert page.locator('link[rel~="icon"]').get_attribute('href').startswith('data:image/svg+xml,')
+            expected_card_bg='rgb(24, 35, 33)' if page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches") else 'rgb(255, 254, 250)'
+            assert page.locator('[data-testid="stAlertContainer"]').first.evaluate("e=>getComputedStyle(e).backgroundColor")==expected_card_bg
             if axe_path.exists():
                 page.add_script_tag(path=str(axe_path))
                 violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))}")

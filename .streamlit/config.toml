@@ -1,9 +1,16 @@
 [theme]
+base = "light"
 primaryColor = "#147D78"
 backgroundColor = "#F4F3ED"
 secondaryBackgroundColor = "#FFFEFA"
 textColor = "#182629"
 font = "sans serif"
+
+[theme.dark]
+primaryColor = "#65C9B3"
+backgroundColor = "#101918"
+secondaryBackgroundColor = "#182321"
+textColor = "#E7EEEA"
 
 [server]
 headless = true
