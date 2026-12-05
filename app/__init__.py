@@ -1,3 +1,0 @@
-"""
-PocketPilot Streamlit application package.
-"""

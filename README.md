@@ -108,12 +108,28 @@ Run locally from the project root using Python 3.12 (tested on 3.12.10):
 streamlit run streamlit_app.py
 ```
 
-The application provides five interactive modules in the sidebar navigation:
+The application provides five interactive modules in Streamlit navigation:
 - **Home**: Project overview, system status, dataset summaries, limitations, and prototype disclaimer.
 - **Daily Phone Planner**: Forecast-driven resource management, battery survival estimation, 3 risk gauges, and minimal intervention plans.
 - **Will I Make It**: Goal-based battery survival estimation with remedial what-if scenario recommendations.
 - **Digital Use Profile**: Retrospective observed usage profiling (manual entry or multi-day CSV history) and centroid comparisons.
-- **Model Evaluation**: Read-only empirical benchmark tables, residual analysis, SHAP attribution stability, and automated test audits.
+- **Model Evaluation**: Read-only runtime metrics, residual analysis, SHAP stability, planner evaluation, and test audits.
+
+### Development checks and design evidence
+
+PowerShell commands from the repository root:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+npm install --no-save axe-core
+python -m pytest -q --cov=app --cov-report=term
+python e2e/screenshots.py
+python e2e/planner_screenshots.py
+python scripts/make_icons.py
+```
+
+For Chromium/axe checks, install Playwright's Chromium and the local `axe-core` test asset. The app itself does not load remote resources. Full setup and known design limits are in [docs/ui.md](docs/ui.md); current rebuild evidence is in [docs/ui-rebuild-report.md](docs/ui-rebuild-report.md).
 
 ### Deploying to Streamlit Community Cloud
 Checklist for deploying the application to Streamlit Community Cloud:
@@ -129,3 +145,10 @@ Checklist for deploying the application to Streamlit Community Cloud:
 - Wi-Fi shift and power saving are assumptions
 - survival assumes drain spread over 16 waking hours
 - the app is not an operating-system battery monitor
+
+
+## Rebuilt Streamlit interface
+
+The interface is routed from `streamlit_app.py`. Run with `streamlit run streamlit_app.py`. Run tests with `python -m pytest -q`; run the real boot/browser checks with `python -m pytest tests/ui -q` after installing `requirements-dev.txt` and a compatible Chromium browser. Regenerate local icons with `python scripts/make_icons.py`; capture page screenshots with `python e2e/screenshots.py`.
+
+Forecast and goal pages use the shared inference predictor. Digital Use Profile is retrospective only. Evaluation reads `reports/metrics` and `reports/figures`. Known limits: daily data are simulated aggregates, SHAP attribution is not causal, Wi-Fi and power-saving effects are assumptions, and drain is spread across assumed waking hours.
