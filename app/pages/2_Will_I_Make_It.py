@@ -1,19 +1,109 @@
 import streamlit as st
-from app.state import get_artifacts,make_record,is_stale
+from app.components.gauges import gauge_svg
+from app.components.shap_panel import render_shap_panel
+from app.components.timeline import timeline_svg
+from app.state import get_artifacts, is_stale, make_record
+from app.viewmodels import plan_sentences, risk_view
 from pocketpilot import config
+from pocketpilot.inference.formatting import format_hours, format_probability, format_clock
 from pocketpilot.inference.predictor import will_i_make_it
-from pocketpilot.inference.formatting import format_hours,format_probability
+from pocketpilot.inference.validation import validate_inputs
+
+DISCLAIMER = "PocketPilot is a research and educational prototype trained on aggregated public mobile-usage records. It estimates daily behavior patterns and should not be interpreted as an operating-system-level battery monitor."
 st.title('Will I Make It?')
-with st.form('goal'):
- dev=st.selectbox('Device',config.KNOWN_DEVICES,key='p2_device_model',index=config.KNOWN_DEVICES.index('Samsung Galaxy S21')); app=st.number_input('App use (min)',1,1440,240,key='p2_app_usage_min'); screen=st.number_input('Screen hours',.1,24.,5.,key='p2_screen_on_hours'); apps=st.number_input('Apps installed',0,500,45,key='p2_apps_installed'); cap=st.number_input('Capacity mAh',1000,10000,4000,key='p2_battery_capacity_mah'); pct=st.number_input('Battery now %',1,100,75,key='p2_current_battery_pct'); reserve=st.number_input('Target reserve %',0,99,25,key='p2_target_min_pct'); cur=st.number_input('Current hour',0.,47.,16.,key='p2_current_hour'); dur=st.number_input('Hours needed',.5,24.,6.,key='p2_target_duration_hours'); allow=st.checkbox('Allow assumption actions',True); go=st.form_submit_button('Evaluate',key='p2_eval_btn')
-if go:
- if pct<=reserve: st.error('Goal already violated: current battery is at or below target reserve.')
- else:
-  inputs={'device_model':dev,'app_usage_min':app,'screen_on_hours':screen,'apps_installed':apps,'battery_capacity_mah':cap,'current_battery_pct':pct,'min_battery_pct':reserve,'current_hour':cur,'need_until_hour':cur+dur,'allow_assumptions':allow}
-  result=will_i_make_it(get_artifacts(),{k:inputs[k] for k in ('device_model','app_usage_min','screen_on_hours','apps_installed')},{k:inputs[k] for k in ('battery_capacity_mah','current_battery_pct','current_hour','need_until_hour','min_battery_pct')},allow_assumptions=allow)
-  st.session_state.p2_result=make_record(inputs,result)
-record=st.session_state.get('p2_result')
+st.caption('Set the reserve and time you need. The forecast uses daily aggregate behavior, not live phone sensors.')
+with st.form('p2_goal_form'):
+    left, middle, right = st.columns(3)
+    device = left.selectbox('Device', config.KNOWN_DEVICES, key='p2_device_model', index=config.KNOWN_DEVICES.index('Samsung Galaxy S21'))
+    app_minutes = left.number_input('App use today (min)', 1, 1440, 240, key='p2_app_usage_min')
+    apps = left.number_input('Apps installed', 0, 500, 45, key='p2_apps_installed')
+    estimate_screen = left.checkbox('Estimate screen time', key='p2_estimate_screen')
+    screen_hours = left.number_input('Expected screen-on hours', .1, 24., 5., key='p2_screen_on_hours', disabled=estimate_screen)
+    capacity = middle.number_input('Battery capacity (mAh)', 1000, 10000, 4000, key='p2_battery_capacity_mah')
+    current_pct = middle.number_input('Battery now (%)', 1, 100, 75, key='p2_current_battery_pct')
+    target_pct = middle.number_input('Minimum battery to keep (%)', 0, 99, 25, key='p2_target_min_pct')
+    current_hour = middle.number_input('Current hour', 0., 47., 16., key='p2_current_hour')
+    duration = middle.number_input('Hours you need the phone', .5, 24., 6., key='p2_target_duration_hours')
+    data_budget = right.number_input('Optional data budget (MB)', 1., 100000., 10000., key='p2_data_budget')
+    screen_budget = right.number_input('Optional screen-time budget (h)', .1, 24., 24., key='p2_screen_budget')
+    allow_assumptions = right.checkbox('Allow assumption-based plan actions', True, key='p2_allow_assumptions')
+    evaluate = st.form_submit_button('Evaluate goal', key='p2_eval_btn')
+
+inputs = {
+    'device_model': device, 'app_usage_min': app_minutes, 'apps_installed': apps,
+    'screen_on_hours': screen_hours, 'screen_known': not estimate_screen,
+    'battery_capacity_mah': capacity, 'current_battery_pct': current_pct,
+    'min_battery_pct': target_pct, 'current_hour': current_hour,
+    'need_until_hour': current_hour + duration, 'data_mb': data_budget,
+    'screen_hours': screen_budget, 'allow_assumptions': allow_assumptions,
+}
+if evaluate:
+    errors = validate_inputs(device, app_minutes, screen_hours if not estimate_screen else 5., apps, 1., data_budget, screen_budget)
+    if current_pct <= target_pct:
+        errors.append(f'Goal already violated: current battery {current_pct:.0f}% is at or below the {target_pct:.0f}% reserve.')
+    if errors:
+        for error in errors:
+            st.error(error)
+    else:
+        try:
+            usage_inputs = {key: inputs[key] for key in ('device_model', 'app_usage_min', 'apps_installed', 'screen_on_hours', 'screen_known')}
+            survival_inputs = {key: inputs[key] for key in ('battery_capacity_mah', 'current_battery_pct', 'current_hour', 'need_until_hour', 'min_battery_pct')}
+            with st.spinner('Evaluating your goal…'):
+                result = will_i_make_it(get_artifacts(), usage_inputs, survival_inputs, {'data_mb': data_budget, 'screen_hours': screen_budget}, allow_assumptions)
+            st.session_state.p2_result = make_record(inputs, result)
+        except ValueError as error:
+            st.error(str(error))
+
+record = st.session_state.get('p2_result')
 if record:
- current={'device_model':dev,'app_usage_min':app,'screen_on_hours':screen,'apps_installed':apps,'battery_capacity_mah':cap,'current_battery_pct':pct,'min_battery_pct':reserve,'current_hour':cur,'need_until_hour':cur+dur,'allow_assumptions':allow}
- if is_stale(record,current):st.warning('Inputs changed since this result. Press Evaluate to update.')
- r=record.engine_result;s=r['survival'];(st.success if s['expected_to_make_it'] else st.warning)(r['verdict']);st.metric('Expected Survival Time',format_hours(s['hours_until_threshold']));st.metric('P(Make It to Target)',format_probability(s['p_make_it']))
+    snap = record.inputs_snapshot
+    if is_stale(record, inputs):
+        st.warning('Inputs changed since this result. Press Evaluate goal to update.')
+    result = record.engine_result
+    forecast = result['forecast']
+    survival = result['survival']
+    st.subheader('Survival assessment')
+    (st.success if survival['expected_to_make_it'] else st.warning)(f"Verdict: {result['verdict']}")
+    metrics = st.columns(4)
+    for column, label, value in zip(metrics,
+        ('Expected Survival Time', 'P(Make It to Target)', 'Hours Needed', 'Hourly Battery Drain'),
+        (format_hours(survival['hours_until_threshold']), format_probability(survival['p_make_it']), format_hours(survival['hours_needed']), f"{survival['hourly_rate']:.1f} mAh/h")):
+        column.metric(label, value)
+    st.caption(f"Usable battery above reserve: {survival['usable_mah']:.0f} mAh · equivalent daily budget: {survival['equivalent_daily_budget_mah']:.0f} mAh · target {format_clock(snap['need_until_hour'])}")
+    st.markdown(timeline_svg(snap['current_hour'], survival['hours_needed'], survival['hours_until_threshold'], survival['hours_until_lower'], survival['hours_until_upper']), unsafe_allow_html=True)
+    gauge = forecast['risk']['battery']
+    state = risk_view(gauge)
+    col1, col2 = st.columns([1, 2])
+    col1.markdown(gauge_svg('Battery drain', gauge['predicted'], gauge['budget'], 'mAh', state['label']), unsafe_allow_html=True)
+    col2.markdown(f"**Battery budget risk · {state['icon']} {state['label']}**\n\nPredicted {gauge['predicted']:.0f} mAh against equivalent daily budget {gauge['budget']:.0f} mAh. Overrun probability: {format_probability(gauge['p_overrun'])}. 80% interval: {gauge['interval_80']} mAh.")
+    planner = result.get('plan')
+    if planner:
+        st.subheader('Behavior changes to consider')
+        best = planner.get('best')
+        if planner['status'] == 'already_within_budget':
+            st.success('No change needed for the supplied budgets.')
+        elif best:
+            st.warning('Best-effort plan' if planner['status'] == 'not_achievable' else 'Recommended plan')
+            sentences = plan_sentences(best)
+            if sentences:
+                st.markdown('\n'.join(f'- {sentence}' for sentence in sentences))
+            st.markdown(f"Before → after: battery {planner['baseline']['battery_pred']:.0f} → {best['battery_pred']:.0f} mAh · data {planner['baseline']['data_pred']:.0f} → {best['data_pred']:.0f} MB · screen {planner['baseline']['screen_pred']:.1f} → {best['screen_pred']:.1f} h")
+            st.metric('Plan action cost', f"{best['action_cost']:.1f}", help='Engine design score using the configured app, power-saving, and Wi-Fi weights; not a learned quantity.')
+            for resource, risk in best.get('risk', {}).items():
+                st.caption(f"After-plan {resource}: {risk['level']} · overrun {format_probability(risk['p_overrun'])}")
+            if planner['status'] == 'not_achievable':
+                st.error('The goal is not achievable with the available actions. Charge your phone if possible.')
+        st.caption(planner.get('learned_effects_note', ''))
+        for assumption in planner.get('assumptions_used', []):
+            st.caption(f'Assumption: {assumption}')
+        alternatives = planner.get('alternatives')
+        if alternatives is not None and not alternatives.empty:
+            st.markdown('#### Alternative scenarios')
+            st.dataframe(alternatives, hide_index=True)
+    with st.expander('Assumptions and model limits'):
+        for item in survival.get('assumptions', []):
+            st.write(f'Assumption: {item}')
+        st.write('SHAP explains model output, not real-world causes. Usage features are strongly correlated.')
+    with st.expander('Why this prediction?'):
+        render_shap_panel(get_artifacts(), {**snap, 'screen_on_hours': forecast['screen_used']})
+    st.info(DISCLAIMER)
