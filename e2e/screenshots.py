@@ -17,10 +17,22 @@ try:
   browser=pw.chromium.launch(headless=True,executable_path=str(candidates[-1]) if candidates else None)
   for theme in ['light','dark']:
    for width in [1440,390]:
-    page=browser.new_page(viewport={'width':width,'height':1000},color_scheme=theme,reduced_motion='reduce');page.goto(f'http://127.0.0.1:{port}',wait_until='domcontentloaded');page.locator('.pp-brand').wait_for(state='visible',timeout=30000);page.get_by_role('heading',name='PocketPilot · Will your phone make it through the day?').wait_for(timeout=30000);page.get_by_text('System status').wait_for(timeout=30000);page.wait_for_timeout(500)
+    page=browser.new_page(viewport={'width':width,'height':1000},color_scheme=theme,reduced_motion='reduce');page.goto(f'http://127.0.0.1:{port}',wait_until='domcontentloaded');page.locator('.pp-brand').wait_for(state='visible',timeout=30000);page.get_by_role('heading',name='PocketPilot · Will your phone make it through the day?').wait_for(timeout=30000);page.get_by_text('System status').wait_for(timeout=30000)
+    if theme=='dark':
+     if width<768:
+      exp=page.locator('[data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"]').first
+      if exp.is_visible():exp.click()
+     page.get_by_text('Dark mode',exact=True).click();page.wait_for_timeout(400)
+    page.wait_for_timeout(500)
     page.screenshot(path=str(OUT/f'home-{width}-{theme}.png'),full_page=True)
     for name in ['Daily Phone Planner','Will I Make It','Digital Use Profile','Personal Fit','Model Evaluation']:
-     href=page.get_by_role('link',name=name).get_attribute('href');page.goto(href,wait_until='domcontentloaded');page.locator('.pp-brand').wait_for(state='visible',timeout=30000);page.get_by_role('heading',name=name).wait_for(timeout=30000)
+     if width<768:
+      exp=page.locator('[data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"]').first
+      if exp.is_visible():exp.click()
+     href=page.get_by_role('link',name=name).get_attribute('href');page.goto(href,wait_until='domcontentloaded');page.locator('.pp-brand').wait_for(state='visible',timeout=60000);page.get_by_role('heading',name=name).wait_for(timeout=60000)
+     if width<768:
+      close_btn=page.locator('[data-testid="stSidebarCollapseButton"] button, [data-testid="stSidebar"] button[aria-label*="Close"]').first
+      if close_btn.is_visible():close_btn.click();page.wait_for_timeout(200)
      if name=='Daily Phone Planner':page.get_by_text('Battery daily budget (mAh)',exact=True).wait_for(timeout=30000)
      elif name=='Will I Make It':page.get_by_text('Minimum battery to keep (%)',exact=True).wait_for(timeout=30000)
      elif name=='Digital Use Profile':page.get_by_text('Classify observed days',exact=True).wait_for(timeout=30000)

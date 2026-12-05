@@ -11,6 +11,6 @@ Status of all academic and technical project deliverables for PocketPilot:
 - [ ] **Presentation Slides**: Slide deck summarizing system architecture, benchmark findings, and methodology (`docs/slides/`).
 - [x] **Pipeline Diagram**: Pipeline architecture SVG and PNG (`docs/diagrams/pipeline.svg`, `docs/diagrams/pipeline.png`).
 - [ ] **Video-Free Live Demo Walkthrough**: Interactive viva presentation guide without recorded video dependencies.
-- [x] **UI Screenshots**: Existing routed-page screenshots plus newly captured Lab and Personal Fit examples; the full screenshot regeneration script still needs a clean full run in `docs/screenshots/ui/` (5 pages, 2 widths, 2 color schemes).
+- [x] **UI Screenshots**: 84 verified screenshots saved in `docs/screenshots/ui/` (including all 6 routed pages across 1440px desktop and 390px mobile widths in light/dark themes, Planner and Will I Make It result tabs, and Model Evaluation Lab tab).
 - [x] **Deliverable Zip Archive**: Archive built and verified by `scripts/package_submission.py`; audited missing separate course report/slides/live URL.
 - [ ] **Live Streamlit Community Cloud URL**: Active deployment URL on Streamlit Community Cloud.
