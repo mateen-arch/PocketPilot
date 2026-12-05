@@ -1,6 +1,6 @@
 ======================================================================
 POCKETPILOT TEST EXECUTION EVIDENCE
-Timestamp (UTC): 2026-11-21T18:13:57.485722+00:00
+Timestamp (UTC): 2026-12-05T09:54:28.919962+00:00
 Python: 3.12.10 (D:\Mateen\PocketPilot\.venv_check\Scripts\python.exe)
 scikit-learn: 1.9.1
 xgboost: 3.4.1
@@ -8,32 +8,9 @@ pandas: 2.2.3
 numpy: 2.5.3
 streamlit: 1.67.0
 ======================================================================
-tests/test_app_pages.py::test_page_1_default_run
-tests/test_app_pages.py::test_page_1_typical_user_execution
-tests/test_app_pages.py::test_page_1_depleted_battery_boundary
-tests/test_app_pages.py::test_page_1_estimate_screen_toggle
-tests/test_app_pages.py::test_page_2_default_run
-tests/test_app_pages.py::test_page_2_valid_goal_verdict
-tests/test_app_pages.py::test_page_2_already_violated_goal
-tests/test_app_pages.py::test_page_2_impossible_goal_not_achievable
-tests/test_app_pages.py::test_page_3_default_run
-tests/test_app_pages.py::test_page_3_manual_entry_valid
-tests/test_app_pages.py::test_page_3_negative_input_error
-tests/test_app_pages.py::test_page_4_renders_without_exception
-tests/test_app_pages.py::test_parse_history_csv_valid_with_and_without_date
-tests/test_app_pages.py::test_parse_history_csv_missing_column
-tests/test_app_pages.py::test_parse_history_csv_non_numeric
-tests/test_app_pages.py::test_parse_history_csv_empty_file
-tests/test_app_pages.py::test_parse_history_csv_too_many_rows
-tests/test_app_pages.py::test_parse_history_csv_negative_value
-tests/test_app_pages.py::test_parse_history_csv_case_insensitive
-tests/test_app_pages.py::test_no_profile_call_in_forecast_pages
-tests/test_app_smoke.py::test_validate_inputs_valid
-tests/test_app_smoke.py::test_validate_inputs_zero_budget
-tests/test_app_smoke.py::test_validate_inputs_negative_budget
-tests/test_app_smoke.py::test_validate_inputs_missing_values
-tests/test_app_smoke.py::test_validate_inputs_out_of_range
-tests/test_app_smoke.py::test_streamlit_app_smoke
+tests/test_app_pages_rebuilt.py::test_home_and_evaluation_pages_render
+tests/test_app_pages_rebuilt.py::test_planner_runs_real_engine_and_displays_summary
+tests/test_app_state.py::test_result_record_hash_order_independent_and_stale
 tests/test_clustering.py::test_clustering_feature_leakage_and_schema
 tests/test_clustering.py::test_fitted_scaler_uses_train_split_only
 tests/test_clustering.py::test_select_k_bounds_and_criterion
@@ -54,6 +31,7 @@ tests/test_formatting.py::test_format_probability_valid
 tests/test_formatting.py::test_format_probability_invalid
 tests/test_formatting.py::test_format_hours_valid
 tests/test_formatting.py::test_format_hours_invalid
+tests/test_gauges.py::test_gauge_geometry_is_bounded_and_named
 tests/test_models.py::test_pipeline_raw_inputs_and_predictions[battery]
 tests/test_models.py::test_pipeline_raw_inputs_and_predictions[data]
 tests/test_models.py::test_pipeline_raw_inputs_and_predictions[screen_time]
@@ -118,5 +96,22 @@ tests/test_shap.py::test_linear_model_raises_value_error
 tests/test_shap.py::test_shap_determinism
 tests/test_trace.py::test_trace_battery_pipeline
 tests/test_trace.py::test_trace_screen_time_pipeline_no_screen_or_share
+tests/test_validation.py::test_validate_inputs_valid
+tests/test_validation.py::test_validate_inputs_zero_budget
+tests/test_validation.py::test_validate_inputs_negative_budget
+tests/test_validation.py::test_validate_inputs_missing_values
+tests/test_validation.py::test_validate_inputs_out_of_range
+tests/test_validation.py::test_streamlit_app_smoke
+tests/test_validation.py::test_parse_history_csv_valid_with_and_without_date
+tests/test_validation.py::test_parse_history_csv_missing_column
+tests/test_validation.py::test_parse_history_csv_non_numeric
+tests/test_validation.py::test_parse_history_csv_empty_and_header_only
+tests/test_validation.py::test_parse_history_csv_row_cap
+tests/test_validation.py::test_parse_history_csv_rejects_nonpositive
+tests/test_validation.py::test_parse_history_csv_case_insensitive
+tests/test_viewmodels.py::test_risk_view_levels_and_unknown
+tests/test_viewmodels.py::test_plan_sentences_levers_and_empty
+tests/ui/test_boot.py::test_streamlit_server_health_and_root
+tests/ui/test_browser_smoke.py::test_local_chromium_navigation_and_mobile_layout
 
-110 tests collected in 3.14s
+105 tests collected in 2.61s

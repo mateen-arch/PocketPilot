@@ -13,14 +13,14 @@ Branch `feat/ui-rebuild`; safety tag `backup/ui-before-rebuild`. Commits: `027a1
 - Chromium test: five pages × two color schemes at 390 px; no horizontal scroll, JS page errors or external network requests. Local axe-core found zero serious/critical findings across those pages and schemes.
 - Screenshot set: 20 PNGs at 390/1440, light/dark in `docs/screenshots/ui/`; Home screenshot was visually inspected after hiding Streamlit toolbar.
 - Package script built an archive and passed its internal structure verification. Its audit calls out missing separate report, slides, pipeline PNG and hosted URL.
-- Fresh clone on commit `122e73c`: 103 passed in 47.89 s; inference smoke predicted 1524.90 mAh for the documented typical inputs. Rerun after final commit to include latest refinements.
+- Fresh clone on commit `bd4deed`: 105 passed in 101.79 s; inference smoke predicted 1524.90 mAh. Evidence is saved in reports/testing_evidence/fresh_clone_check.txt.
 - Saved test outputs and inventory are in `reports/testing_evidence/`.
 
 ## Implemented
 Streamlit routing, product shell, light/dark CSS, reduced-motion control, local icon files, cached real artifacts, input hashing and stale warnings on the two forecast/goal paths, real prediction and profile inference, budget gauges with accessible meter labels, runtime metadata and evaluation artifacts, CSV validation and download, local browser/axe tests, icon/screenshot scripts, demo guide and a pipeline SVG.
 
 ## Remaining gaps from original detailed request
-No `POCKETPILOT_DEV=1` design review page; no local SHAP panel; plan/alternatives details and survival-strip graphic are abbreviated; profile percentile/radar/trend visualization is incomplete; Model Evaluation does not yet display every specified residual/calibration/planner artifact or explain all of them; universal render guard and designed reset/loading/error states are incomplete; motion signature animations and theme toggle are not complete; result-state screenshots, contrast-ratio computation and keyboard-only path are not covered. PNG pipeline diagram is missing. The UI rebuild still requires this work before claiming it satisfies every design specification.
+No `POCKETPILOT_DEV=1` design review page; no local SHAP panel; plan/alternatives details and survival-strip graphic are abbreviated; profile percentile/radar/trend visualization is incomplete; Model Evaluation does not yet display every specified residual/calibration/planner artifact or explain all of them; universal render guard and designed reset/loading/error states are incomplete; motion signature animations and theme toggle are not complete; result-state screenshots, contrast-ratio computation and keyboard-only path are not covered. Axe was installed locally with npm for the accessibility run; it is not part of app runtime or requirements-dev. The UI rebuild still requires this work before claiming it satisfies every design specification.
 
 ## Reproducible commands
 - `.venv_check\\Scripts\\python.exe -m pytest -q --cov=app --cov-report=term`
