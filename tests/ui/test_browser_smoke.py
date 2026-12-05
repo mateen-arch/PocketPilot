@@ -39,6 +39,12 @@ def test_local_chromium_navigation_and_mobile_layout():
                         page.add_script_tag(path=str(axe_path))
                         violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))}")
                         assert not violations,(scheme,route,violations)
+            href=page.get_by_role('link',name='Daily Phone Planner').get_attribute('href')
+            page.goto(href,wait_until='domcontentloaded');page.get_by_role('button',name='Forecast').click();page.get_by_text('Flight summary').wait_for(timeout=30000)
+            if axe_path.exists():
+                page.add_script_tag(path=str(axe_path))
+                violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))}")
+                assert not violations,('Planner result state',violations)
             assert not remotes and not errors,(remotes,errors)
             browser.close()
     finally:

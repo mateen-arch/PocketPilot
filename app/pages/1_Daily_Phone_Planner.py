@@ -2,11 +2,13 @@ import streamlit as st
 from app.state import get_artifacts,make_record,is_stale
 from app.presets import PRESETS
 from pocketpilot import config
-from pocketpilot.inference.predictor import will_i_make_it
+from pocketpilot.inference.predictor import will_i_make_it,forecast as run_forecast,plan as run_plan
 from pocketpilot.inference.formatting import format_hours,format_probability,format_clock
 from pocketpilot.inference.validation import validate_inputs
 from app.viewmodels import risk_view,plan_sentences
 from app.components.gauges import gauge_svg
+from app.components.timeline import timeline_svg
+from app.components.shap_panel import render_shap_panel
 
 st.title('Daily Phone Planner'); st.caption('Forecast your daily totals and find a lower-effort plan against your battery, data and screen-time budgets.')
 p=st.selectbox('Example inputs',list(PRESETS),format_func=lambda k: PRESETS[k].get('label',k.title()),key='p1_preset_select')
@@ -44,6 +46,14 @@ if run:
  else:
   with st.spinner('Running the forecast…'):
    result=will_i_make_it(get_artifacts(),{k:inputs[k] for k in ('device_model','app_usage_min','apps_installed','screen_on_hours','screen_known')},{k:inputs[k] for k in ('battery_capacity_mah','current_battery_pct','current_hour','need_until_hour','min_battery_pct')},{'data_mb':data,'screen_hours':sb},assumptions)
+   artifacts=get_artifacts()
+   engine_inputs={k:inputs[k] for k in ('device_model','app_usage_min','apps_installed','screen_on_hours')}
+   user_budgets={'battery_mah':bat,'data_mb':data,'screen_hours':sb}
+   user_forecast=run_forecast(artifacts,engine_inputs,user_budgets,screen_known=not estimate)
+   result['forecast']=user_forecast
+   plan_inputs={**engine_inputs,'screen_on_hours':user_forecast['screen_used']}
+   result['plan']=run_plan(artifacts,plan_inputs,user_budgets,allow_assumptions=assumptions)
+   result['budgets_used']=user_forecast['budgets_used']
   st.session_state.p1_result=make_record(inputs,result)
 record=st.session_state.get('p1_result')
 if record:
@@ -56,11 +66,32 @@ if record:
  cols=st.columns(3)
  for c,key,label,unit in zip(cols,('battery','data','screen_time'),('Battery','Data','Screen time'),('mAh','MB','h')):
   x=f['risk'][key]; v=risk_view(x); c.markdown(gauge_svg(label,x['predicted'],x['budget'],unit,v['label']),unsafe_allow_html=True);c.markdown(f"**{label}** · {v['icon']} {v['label']}\n\n{ x['predicted']:.1f} / {x['budget']:.1f} {unit}\n\nOverrun: {format_probability(x['p_overrun'])} · 80% interval {x['interval_80']}")
- st.markdown(f"Battery timeline: {format_clock(inputs['current_hour'])} → {format_clock(inputs['need_until_hour'])} · estimated reserve in {format_hours(s['hours_until_threshold'])}")
+ st.markdown(f"Battery timeline: {format_clock(record.inputs_snapshot['current_hour'])} → {format_clock(record.inputs_snapshot['need_until_hour'])} · estimated reserve in {format_hours(s['hours_until_threshold'])}")
+ snap=record.inputs_snapshot
+ st.markdown(timeline_svg(snap['current_hour'],s['hours_needed'],s['hours_until_threshold'],s['hours_until_lower'],s['hours_until_upper']),unsafe_allow_html=True)
  if r.get('plan'):
   st.markdown('### Smallest change that keeps you within budget')
-  st.write(' · '.join(plan_sentences(r['plan'].get('recommended_plan') or {})) or r['plan']['status'])
-  if 'alternatives' in r['plan']: st.dataframe(r['plan']['alternatives'],hide_index=True)
+  planner=r['plan'];best=planner.get('best')
+  if planner['status']=='already_within_budget': st.success('No change needed: your forecast is within all three budgets.')
+  elif best:
+   st.warning('Best-effort plan' if planner['status']=='not_achievable' else 'Recommended plan')
+   sentences=plan_sentences(best)
+   if sentences: st.markdown('\n'.join(f'- {item}' for item in sentences))
+   st.markdown(f"**Before → after**  · Battery {planner['baseline']['battery_pred']:.0f} → {best['battery_pred']:.0f} mAh · Data {planner['baseline']['data_pred']:.0f} → {best['data_pred']:.0f} MB · Screen {planner['baseline']['screen_pred']:.1f} → {best['screen_pred']:.1f} h")
+   st.metric('Action cost (engine score)',f"{best['action_cost']:.1f}",help=f"Design weights: app minute {config.W1_MINUTES}, power-saving {config.W2_POWER_SAVING}, Wi-Fi percentage point {config.W3_WIFI_PER_PCT_POINT}; these are action-cost weights, not learned values.")
+   for key,label in [('battery','Battery'),('data','Data'),('screen_time','Screen time')]:
+    risk=best['risk'][key];st.caption(f"After plan · {label}: {risk['level']} risk, overrun {format_probability(risk['p_overrun'])}")
+   if planner['status']=='not_achievable': st.error('The budgets cannot all be met by the available actions. This is the closest engine-scored option.')
+  if planner.get('learned_effects_note'): st.caption(planner['learned_effects_note'])
+  for assumption in planner.get('assumptions_used',[]): st.caption(f'Assumption: {assumption}')
+  alternatives=planner.get('alternatives')
+  if alternatives is not None and not alternatives.empty:
+   st.markdown('#### Other engine-scored options')
+   st.dataframe(alternatives,hide_index=True)
  with st.expander('Assumptions and interpretation'):
-  st.write('Survival uses an even-drain assumption across waking hours. Wi-Fi and power-saving actions are assumptions, not learned effects.')
+  for assumption in s.get('assumptions',[]): st.write(f'Assumption: {assumption}')
+  for assumption in r.get('plan',{}).get('assumptions_used',[]): st.write(f'Plan assumption: {assumption}')
+  st.caption('SHAP describes the fitted model response, not real-world causation. Correlated usage variables can share attribution.')
+ with st.expander('Why this prediction?'):
+  render_shap_panel(get_artifacts(),{**snap,'screen_on_hours':f['screen_used']})
  st.info('PocketPilot is a research and educational prototype trained on aggregated public mobile-usage records. It estimates daily behavior patterns and should not be interpreted as an operating-system-level battery monitor.')
