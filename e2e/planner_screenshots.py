@@ -17,7 +17,7 @@ try:
   for width in [1440,390]:
    for scheme in ['light','dark']:
     page=browser.new_page(viewport={'width':width,'height':1000},color_scheme=scheme,reduced_motion='reduce');page.goto(f'http://127.0.0.1:{port}',wait_until='domcontentloaded')
-    href=page.get_by_role('link',name='Daily Phone Planner').get_attribute('href');page.goto(href,wait_until='domcontentloaded');page.get_by_role('heading',name='Daily Phone Planner').wait_for(timeout=30000);page.get_by_text('Battery daily budget (mAh)',exact=True).wait_for(timeout=30000)
+    href=page.get_by_role('link',name='Daily Phone Planner').get_attribute('href');page.goto(href,wait_until='domcontentloaded');page.locator('.pp-brand').wait_for(state='visible',timeout=30000);page.get_by_role('heading',name='Daily Phone Planner').wait_for(timeout=30000);page.get_by_text('Battery daily budget (mAh)',exact=True).wait_for(timeout=30000)
     page.screenshot(path=str(OUT/f'planner-inputs-{width}-{scheme}.png'),full_page=True)
     page.get_by_role('button',name='Forecast').click();page.get_by_text('Flight summary').wait_for(timeout=30000);page.wait_for_timeout(500)
     page.screenshot(path=str(OUT/f'planner-result-{width}-{scheme}.png'),full_page=True);page.close()

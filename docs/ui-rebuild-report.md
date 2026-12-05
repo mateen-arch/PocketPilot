@@ -6,13 +6,17 @@ The Streamlit product has five routed pages wired to the real inference engine a
 
 All tracked changes remain on `feat/ui-rebuild`; the original UI is retained at tag `backup/ui-before-rebuild`. No files under `src/pocketpilot`, `models`, `data`, `reports/metrics` or `reports/figures` were modified.
 
+Milestone commits: `c2cd62a` Planner, `f05ea89` survival goal, `2cfd7d0` profile/history, `ab61d4e` model evaluation, `cea771e` app shell and responsive evidence.
+
 ## Verified evidence
 
 - Full suite: **117 passed in 219.79 seconds**, **90% coverage** for `app/` (`python -m pytest -q --cov=app --cov-report=term`). This run completed after page guard, navigation and dark subtitle fixes.
+- Saved full run: **117 passed in 172.47 seconds**; inventory contains all 117 tests.
+- Fresh clone: **117 passed in 182.78 seconds** at `cea771e`; the clean-clone inference smoke predicted **1524.90 mAh**. Log: `reports/testing_evidence/fresh_clone_check.txt`.
 - Browser gate: five routes at 390 px in light and dark, no horizontal overflow, no JavaScript errors or off-host requests; axe checks Planner and survival result states and uploaded profile-history output. Final focused run: **1 passed in 108.89 seconds** after dark widget styling.
 - Screenshots: 20 routed views at 390/1440 px in light/dark, plus 8 Planner input/result views. Generator scripts wait for rendered form/tab content.
-- Package: `scripts/package_submission.py` built and reopened a 6.94 MB archive containing 217 files; `tests/test_packaging.py` passed. The audit reports that the separate course report PDF/DOCX and slide deck PDF/PPTX are missing.
-- CSS is 3,073 bytes; the example gauge SVG is 657 bytes. Both are within the stated size budgets.
+- Package: `scripts/package_submission.py` built and reopened a 7.01 MB archive containing 217 files; `tests/test_packaging.py` passed. The audit reports that the separate course report PDF/DOCX and slide deck PDF/PPTX are missing.
+- CSS is 3,524 bytes; the example gauge SVG is 657 bytes. Both are within the stated size budgets.
 - Boot, navigation gate, stale-state behavior, page reset and real-engine contract tests are included in the 117-test suite.
 
 ## Implemented areas

@@ -1,6 +1,6 @@
 ======================================================================
 POCKETPILOT TEST EXECUTION EVIDENCE
-Timestamp (UTC): 2026-12-05T09:54:28.919962+00:00
+Timestamp (UTC): 2026-12-05T11:43:40.377963+00:00
 Python: 3.12.10 (D:\Mateen\PocketPilot\.venv_check\Scripts\python.exe)
 scikit-learn: 1.9.1
 xgboost: 3.4.1
@@ -10,6 +10,14 @@ streamlit: 1.67.0
 ======================================================================
 tests/test_app_pages_rebuilt.py::test_home_and_evaluation_pages_render
 tests/test_app_pages_rebuilt.py::test_planner_runs_real_engine_and_displays_summary
+tests/test_app_pages_rebuilt.py::test_planner_impossible_budgets_labels_best_effort
+tests/test_app_pages_rebuilt.py::test_planner_local_shap_is_lazy_then_renders_real_contributions
+tests/test_app_pages_rebuilt.py::test_goal_page_matches_real_engine_survival
+tests/test_app_pages_rebuilt.py::test_goal_page_rejects_already_violated_reserve
+tests/test_app_pages_rebuilt.py::test_goal_page_recommends_action_or_says_not_achievable
+tests/test_app_pages_rebuilt.py::test_profile_page_manual_classification_and_staleness
+tests/test_app_pages_rebuilt.py::test_profile_svg_components_are_named
+tests/test_app_pages_rebuilt.py::test_model_evaluation_shows_interpreted_metric_tabs
 tests/test_app_state.py::test_result_record_hash_order_independent_and_stale
 tests/test_clustering.py::test_clustering_feature_leakage_and_schema
 tests/test_clustering.py::test_fitted_scaler_uses_train_split_only
@@ -47,6 +55,9 @@ tests/test_models.py::test_selected_model_beats_mean_baseline[screen_time]
 tests/test_models.py::test_selected_model_matches_lowest_cv_mae[battery]
 tests/test_models.py::test_selected_model_matches_lowest_cv_mae[data]
 tests/test_models.py::test_selected_model_matches_lowest_cv_mae[screen_time]
+tests/test_navigation.py::test_developer_design_page_only_registered_by_explicit_switch
+tests/test_navigation.py::test_design_review_page_is_available_only_in_dev_mode
+tests/test_navigation.py::test_guard_renders_safe_error_and_resets_current_page_keys
 tests/test_no_leakage.py::test_forecast_features_exclude_forbidden_columns
 tests/test_no_leakage.py::test_task_specific_target_exclusions
 tests/test_no_leakage.py::test_assert_no_leakage_enforcement
@@ -94,6 +105,7 @@ tests/test_shap.py::test_mean_abs_importance
 tests/test_shap.py::test_explain_one
 tests/test_shap.py::test_linear_model_raises_value_error
 tests/test_shap.py::test_shap_determinism
+tests/test_timeline.py::test_timeline_geometry_clamps_survival_bounds
 tests/test_trace.py::test_trace_battery_pipeline
 tests/test_trace.py::test_trace_screen_time_pipeline_no_screen_or_share
 tests/test_validation.py::test_validate_inputs_valid
@@ -114,4 +126,4 @@ tests/test_viewmodels.py::test_plan_sentences_levers_and_empty
 tests/ui/test_boot.py::test_streamlit_server_health_and_root
 tests/ui/test_browser_smoke.py::test_local_chromium_navigation_and_mobile_layout
 
-105 tests collected in 2.61s
+117 tests collected in 4.80s

@@ -121,6 +121,8 @@ PowerShell commands from the repository root:
 
 ```powershell
 python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+npm install --no-save axe-core
 python -m pytest -q --cov=app --cov-report=term
 python e2e/screenshots.py
 python e2e/planner_screenshots.py
