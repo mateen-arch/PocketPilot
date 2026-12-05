@@ -25,7 +25,20 @@ def test_local_chromium_navigation_and_mobile_layout():
             page.on('request',lambda r:remotes.append(r.url) if not r.url.startswith(f'http://127.0.0.1:{port}') and not r.url.startswith('data:') else None)
             page.goto(f'http://127.0.0.1:{port}',wait_until='domcontentloaded',timeout=30000)
             page.get_by_text('How PocketPilot works').wait_for(timeout=30000)
-            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            axe_path=ROOT/'node_modules'/'axe-core'/'axe.min.js'
+            routes=['Home','Daily Phone Planner','Will I Make It','Digital Use Profile','Model Evaluation']
+            for scheme in ['light','dark']:
+                page.emulate_media(color_scheme=scheme)
+                for route in routes:
+                    if route!='Home':
+                        href=page.get_by_role('link',name=route).get_attribute('href')
+                        page.goto(href,wait_until='domcontentloaded')
+                        page.wait_for_timeout(350)
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),route
+                    if axe_path.exists():
+                        page.add_script_tag(path=str(axe_path))
+                        violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))}")
+                        assert not violations,(scheme,route,violations)
             assert not remotes and not errors,(remotes,errors)
             browser.close()
     finally:

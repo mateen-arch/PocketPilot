@@ -17,6 +17,6 @@ with b:
  f=st.file_uploader('History CSV',type=['csv'],key='p3_file_upload')
  if f:
   try:
-   r=profile_history(get_artifacts(),parse_history_csv(f.getvalue()));st.write(r['average_profile']);st.dataframe(pd.DataFrame({'Persona':r['row_labels']}))
+   df=parse_history_csv(f.getvalue());r=profile_history(get_artifacts(),df);st.subheader('Average profile');st.success(r['average_profile']['profile_label']);st.dataframe(r['average_profile']['percentile_report'],hide_index=True);st.subheader('Share of days by profile');st.dataframe(pd.DataFrame([{'Persona':k,'Share of days':v} for k,v in r['label_shares'].items()]),hide_index=True);st.subheader('Daily profile labels');labels=pd.DataFrame({'Date':df['date'] if 'date' in df else range(1,len(df)+1),'Persona':r['row_labels']});st.dataframe(labels,hide_index=True);st.download_button('Download row labels',labels.to_csv(index=False),file_name='pocketpilot_profile_labels.csv',mime='text/csv')
   except ValueError as e:st.error(str(e))
 st.info('Profiles describe usage intensity in simulated reference data and are not a health or addiction assessment.')

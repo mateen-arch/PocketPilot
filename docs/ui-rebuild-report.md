@@ -1,19 +1,30 @@
-# UI rebuild report
+# PocketPilot UI rebuild report
 
-## Summary
-The UI is now a five-page Streamlit application that runs against the repository inference artifacts. Core navigation, Planner, profile analysis, evaluation views and a minimal responsive brand shell are implemented. Browser and boot tests, screenshots, project tests and packaging have been exercised; several requested advanced features remain absent and are listed as incomplete.
+## Status
+The feature branch contains a working five-page Streamlit app tied to the real model bundle. Core forecast, goal, profile and evaluation flows run. The lengthy original specification includes advanced UX requirements that remain unimplemented; see the outstanding list below.
 
-## Branch and commits
-`feat/ui-rebuild`; safety tag `backup/ui-before-rebuild`; commits `027a15b` (remove legacy UI), `883176f` (first rebuild), and subsequent commits are listed by `git log --oneline`.
+## Git
+Branch `feat/ui-rebuild`; safety tag `backup/ui-before-rebuild`. Commits: `027a15b chore(ui): remove previous Streamlit UI`; `883176f feat(ui): rebuild Streamlit product interface`; `122e73c feat(ui): add responsive product shell and verification`; later commit contains the latest page refinement and evidence work.
 
-## Gate evidence
-- Baseline before deletion: 110 passed in 44.34s.
-- Current suite: 103 passed (see reports/testing_evidence/pytest_full_run.txt); 85% app coverage from an earlier run before final tests (see command transcript in task history; rerun coverage after edits for exact current figure).
-- `tests/ui/test_boot.py`: real Streamlit HTTP health `ok`, root HTTP 200, no traceback/deprecation warning.
-- `tests/ui/test_browser_smoke.py`: Chromium 390 px Home, no horizontal overflow, no JS page errors, no remote requests after disabling usage statistics.
-- `e2e/screenshots.py`: produced 20 page screenshots at 1440 and 390 px, light and dark emulation.
-- `scripts/package_submission.py`: archive structure verification passed. Audit reports project report, slides, pipeline PNG and live URL missing; those are outside the interface rebuild except the SVG pipeline source.
-- Fresh-clone run and axe scan: UNVERIFIED.
+## Verified
+- Baseline before UI deletion: 110 passed in 44.34 s.
+- Latest full suite: **105 passed in 150.25 s**, `pytest --cov=app`: **88% overall**. Gauge and pure view-model helpers are 100%; render guard remains untested (0%).
+- Real app boot test: Streamlit health `ok`, root HTTP 200, no traceback/deprecation output.
+- Chromium test: five pages × two color schemes at 390 px; no horizontal scroll, JS page errors or external network requests. Local axe-core found zero serious/critical findings across those pages and schemes.
+- Screenshot set: 20 PNGs at 390/1440, light/dark in `docs/screenshots/ui/`; Home screenshot was visually inspected after hiding Streamlit toolbar.
+- Package script built an archive and passed its internal structure verification. Its audit calls out missing separate report, slides, pipeline PNG and hosted URL.
+- Fresh clone on commit `122e73c`: 103 passed in 47.89 s; inference smoke predicted 1524.90 mAh for the documented typical inputs. Rerun after final commit to include latest refinements.
+- Saved test outputs and inventory are in `reports/testing_evidence/`.
 
-## Remaining gaps
-The short interface does not yet implement the full Section 6 and 13 component catalog: local SHAP interaction, full plan comparison, profile radar/percentile visuals, comprehensive interpreted evaluation panels, all empty/error/reset states, dynamic favicon, customized native widgets, full keyboard-only audit, axe contrast verification, and every required result-state screenshot. The model evaluation page reads several but not all artifact tables and figures. Model metadata is shown from runtime files. No files under src/, models/, data/, reports/metrics/ or reports/figures/ were changed.
+## Implemented
+Streamlit routing, product shell, light/dark CSS, reduced-motion control, local icon files, cached real artifacts, input hashing and stale warnings on the two forecast/goal paths, real prediction and profile inference, budget gauges with accessible meter labels, runtime metadata and evaluation artifacts, CSV validation and download, local browser/axe tests, icon/screenshot scripts, demo guide and a pipeline SVG.
+
+## Remaining gaps from original detailed request
+No `POCKETPILOT_DEV=1` design review page; no local SHAP panel; plan/alternatives details and survival-strip graphic are abbreviated; profile percentile/radar/trend visualization is incomplete; Model Evaluation does not yet display every specified residual/calibration/planner artifact or explain all of them; universal render guard and designed reset/loading/error states are incomplete; motion signature animations and theme toggle are not complete; result-state screenshots, contrast-ratio computation and keyboard-only path are not covered. PNG pipeline diagram is missing. The UI rebuild still requires this work before claiming it satisfies every design specification.
+
+## Reproducible commands
+- `.venv_check\\Scripts\\python.exe -m pytest -q --cov=app --cov-report=term`
+- `.venv_check\\Scripts\\python.exe scripts/save_test_evidence.py`
+- `.venv_check\\Scripts\\python.exe scripts/check_fresh_clone.py`
+- `.venv_check\\Scripts\\python.exe scripts/package_submission.py`
+- `.venv_check\\Scripts\\python.exe e2e/screenshots.py`

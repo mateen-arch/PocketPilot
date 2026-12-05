@@ -32,6 +32,8 @@ ENV/
 .env
 .venv/
 .venv_check/
+.coverage*
+node_modules/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints
