@@ -129,3 +129,24 @@ def test_streamlit_app_smoke():
     # Verify disclaimer appears on home page
     info_boxes = [i.value for i in at.info]
     assert any("research and educational prototype" in i for i in info_boxes)
+import io
+import pandas as pd
+import pytest
+from pocketpilot.inference.validation import parse_history_csv
+
+def test_parse_history_csv_valid_with_and_without_date():
+ d=parse_history_csv(io.StringIO('app_usage_min,screen_on_hours,battery_mah,data_mb\n120,3.5,900,450\n')); assert d.app_usage_min.iloc[0]==120
+ d=parse_history_csv(b'date,app_usage_min,screen_on_hours,battery_mah,data_mb\n2026-01-01,200,4,1100,550\n'); assert pd.api.types.is_datetime64_any_dtype(d.date)
+def test_parse_history_csv_missing_column():
+ with pytest.raises(ValueError,match='missing required column'):parse_history_csv('app_usage_min,screen_on_hours,battery_mah\n120,3,900\n')
+def test_parse_history_csv_non_numeric():
+ with pytest.raises(ValueError,match='screen_on_hours'):parse_history_csv('app_usage_min,screen_on_hours,battery_mah,data_mb\n120,no,900,450\n')
+def test_parse_history_csv_empty_and_header_only():
+ with pytest.raises(ValueError,match='empty'):parse_history_csv('')
+ with pytest.raises(ValueError,match='no data rows'):parse_history_csv('app_usage_min,screen_on_hours,battery_mah,data_mb\n')
+def test_parse_history_csv_row_cap():
+ with pytest.raises(ValueError,match='exceeding maximum allowed limit'):parse_history_csv('app_usage_min,screen_on_hours,battery_mah,data_mb\n'+'100,3,800,400\n'*367)
+def test_parse_history_csv_rejects_nonpositive():
+ with pytest.raises(ValueError,match='non-positive values'):parse_history_csv('app_usage_min,screen_on_hours,battery_mah,data_mb\n120,3,-2,4\n')
+def test_parse_history_csv_case_insensitive():
+ d=parse_history_csv(' APP_USAGE_MIN , Screen_On_Hours , BATTERY_MAH , Data_MB \n150,4,1000,500\n');assert 'app_usage_min' in d

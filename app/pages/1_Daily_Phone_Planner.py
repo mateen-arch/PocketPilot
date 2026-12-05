@@ -6,12 +6,17 @@ from pocketpilot.inference.predictor import will_i_make_it
 from pocketpilot.inference.formatting import format_hours,format_probability,format_clock
 from pocketpilot.inference.validation import validate_inputs
 from app.viewmodels import risk_view,plan_sentences
+from app.components.gauges import gauge_svg
 
 st.title('Daily Phone Planner'); st.caption('Forecast your daily totals and find a lower-effort plan against your battery, data and screen-time budgets.')
 p=st.selectbox('Example inputs',list(PRESETS),format_func=lambda k: PRESETS[k].get('label',k.title()),key='p1_preset_select')
 if st.button('Apply preset',key='p1_apply_preset_btn'):
- for k,v in PRESETS[p].items():
-  if k!='label': st.session_state['p1_'+k]=v
+ values=PRESETS[p]
+ mapping={'device_model':'device_model','app_usage_min':'app_usage_min','apps_installed':'apps_installed','screen_on_hours':'screen_on_hours','battery_capacity_mah':'battery_capacity_mah','current_battery_pct':'current_battery_pct','min_battery_pct':'min_battery_pct','current_hour':'current_hour','data_mb':'data_budget','screen_hours':'screen_budget'}
+ for source,target in mapping.items():
+  if source in values: st.session_state['p1_'+target]=values[source]
+ if 'need_until_hour' in values and 'current_hour' in values: st.session_state['p1_need_hours']=values['need_until_hour']-values['current_hour']
+ st.session_state.setdefault('p1_battery_budget',1800.0)
  st.rerun()
 with st.form('planner'):
  a,b,c=st.columns(3)
@@ -50,7 +55,7 @@ if record:
  st.markdown('### Resource budgets')
  cols=st.columns(3)
  for c,key,label,unit in zip(cols,('battery','data','screen_time'),('Battery','Data','Screen time'),('mAh','MB','h')):
-  x=f['risk'][key]; v=risk_view(x); c.markdown(f"**{label}** · {v['icon']} {v['label']}\n\n{ x['predicted']:.1f} / {x['budget']:.1f} {unit}\n\nOverrun: {format_probability(x['p_overrun'])} · 80% interval {x['interval_80']}")
+  x=f['risk'][key]; v=risk_view(x); c.markdown(gauge_svg(label,x['predicted'],x['budget'],unit,v['label']),unsafe_allow_html=True);c.markdown(f"**{label}** · {v['icon']} {v['label']}\n\n{ x['predicted']:.1f} / {x['budget']:.1f} {unit}\n\nOverrun: {format_probability(x['p_overrun'])} · 80% interval {x['interval_80']}")
  st.markdown(f"Battery timeline: {format_clock(inputs['current_hour'])} → {format_clock(inputs['need_until_hour'])} · estimated reserve in {format_hours(s['hours_until_threshold'])}")
  if r.get('plan'):
   st.markdown('### Smallest change that keeps you within budget')

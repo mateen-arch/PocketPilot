@@ -9,7 +9,8 @@ Status of all academic and technical project deliverables for PocketPilot:
 - [x] **Packaging Script**: Automated packaging and verification script in `scripts/package_submission.py` enforcing clean directory hierarchy, deliverable audits, and exclusion guards.
 - [ ] **Project Report**: Final comprehensive technical paper and viva defense report (`docs/report/`).
 - [ ] **Presentation Slides**: Slide deck summarizing system architecture, benchmark findings, and methodology (`docs/slides/`).
-- [ ] **Pipeline Diagram**: Pipeline architecture diagram (`docs/diagrams/`).
+- [x] **Pipeline Diagram**: Pipeline architecture SVG (`docs/diagrams/pipeline.svg`); PNG export not generated.
 - [ ] **Video-Free Live Demo Walkthrough**: Interactive viva presentation guide without recorded video dependencies.
-- [ ] **Deliverable Zip Archive**: Final packaged project repository archive for submission (`dist/PocketPilot_submission.zip`).
+- [x] **UI Screenshots**: 20 routed-page screenshots in `docs/screenshots/ui/` (5 pages, 2 widths, 2 color schemes).
+- [x] **Deliverable Zip Archive**: Archive built and verified by `scripts/package_submission.py`; audited missing separate course report/slides/live URL.
 - [ ] **Live Streamlit Community Cloud URL**: Active deployment URL on Streamlit Community Cloud.

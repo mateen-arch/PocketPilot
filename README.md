@@ -108,7 +108,7 @@ Run locally from the project root using Python 3.12 (tested on 3.12.10):
 streamlit run streamlit_app.py
 ```
 
-The application provides five interactive modules in the sidebar navigation:
+The application provides five interactive modules in Streamlit navigation:
 - **Home**: Project overview, system status, dataset summaries, limitations, and prototype disclaimer.
 - **Daily Phone Planner**: Forecast-driven resource management, battery survival estimation, 3 risk gauges, and minimal intervention plans.
 - **Will I Make It**: Goal-based battery survival estimation with remedial what-if scenario recommendations.
@@ -129,3 +129,10 @@ Checklist for deploying the application to Streamlit Community Cloud:
 - Wi-Fi shift and power saving are assumptions
 - survival assumes drain spread over 16 waking hours
 - the app is not an operating-system battery monitor
+
+
+## Rebuilt Streamlit interface
+
+The interface is routed from `streamlit_app.py`. Run with `streamlit run streamlit_app.py`. Run tests with `python -m pytest -q`; run the real boot/browser checks with `python -m pytest tests/ui -q` after installing `requirements-dev.txt` and a compatible Chromium browser. Regenerate local icons with `python scripts/make_icons.py`; capture page screenshots with `python e2e/screenshots.py`.
+
+Forecast and goal pages use the shared inference predictor. Digital Use Profile is retrospective only. Evaluation reads `reports/metrics` and `reports/figures`. Known limits: daily data are simulated aggregates, SHAP attribution is not causal, Wi-Fi and power-saving effects are assumptions, and drain is spread across assumed waking hours.

@@ -1,0 +1,34 @@
+"""Small local Chromium smoke test; no remote assets are loaded."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from tests.ui.test_boot import ROOT
+import os, socket, subprocess, sys, time
+
+def test_local_chromium_navigation_and_mobile_layout():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]
+    env=os.environ.copy(); env['PYTHONPATH']=str(ROOT/'src')+os.pathsep+str(ROOT)
+    server=subprocess.Popen([sys.executable,'-m','streamlit','run','streamlit_app.py','--server.headless','true','--server.port',str(port)],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    try:
+        import urllib.request
+        deadline=time.monotonic()+35
+        while time.monotonic()<deadline:
+            try:
+                if urllib.request.urlopen(f'http://127.0.0.1:{port}/_stcore/health',timeout=1).read()==b'ok':break
+            except Exception:time.sleep(.25)
+        with sync_playwright() as p:
+            candidates=list((Path.home()/'AppData'/'Local'/'ms-playwright').glob('chromium-*/chrome-win64/chrome.exe'))
+            browser=p.chromium.launch(headless=True,executable_path=str(candidates[-1]) if candidates else None)
+            page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+            errors=[]; remotes=[]
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            page.on('request',lambda r:remotes.append(r.url) if not r.url.startswith(f'http://127.0.0.1:{port}') and not r.url.startswith('data:') else None)
+            page.goto(f'http://127.0.0.1:{port}',wait_until='domcontentloaded',timeout=30000)
+            page.get_by_text('How PocketPilot works').wait_for(timeout=30000)
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            assert not remotes and not errors,(remotes,errors)
+            browser.close()
+    finally:
+        server.terminate()
+        try:server.wait(timeout=8)
+        except subprocess.TimeoutExpired:server.kill()

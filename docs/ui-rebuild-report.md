@@ -1,38 +1,19 @@
-# PocketPilot UI rebuild report
+# UI rebuild report
 
 ## Summary
-The legacy Streamlit interface was replaced by a multi-page Streamlit entry point and a working first-pass UI on `feat/ui-rebuild`. The real inference bundle powers prediction and profiling flows; evaluation reads project report files. The baseline passed 110 tests; after rebuild the current suite passes 90 tests.
+The UI is now a five-page Streamlit application that runs against the repository inference artifacts. Core navigation, Planner, profile analysis, evaluation views and a minimal responsive brand shell are implemented. Browser and boot tests, screenshots, project tests and packaging have been exercised; several requested advanced features remain absent and are listed as incomplete.
 
-## Git
-- Branch: feat/ui-rebuild
-- Safety tag: backup/ui-before-rebuild
-- Commit: 027a15b chore(ui): remove previous Streamlit UI
-- Remaining implementation is uncommitted.
+## Branch and commits
+`feat/ui-rebuild`; safety tag `backup/ui-before-rebuild`; commits `027a15b` (remove legacy UI), `883176f` (first rebuild), and subsequent commits are listed by `git log --oneline`.
 
-## Requirements and evidence
-| Area | State | Evidence |
-|---|---|---|
-| Baseline | PASS | 110 passed in 44.34s |
-| Phase 1 Streamlit shell/home | PARTIAL | `test_streamlit_app_smoke` passed; compileall passed |
-| Planner | PARTIAL | real `will_i_make_it` call; no comprehensive engine/UI numeric contract |
-| Will I Make It | PARTIAL | real engine call, limited controls and no stale record |
-| Digital Use Profile | PARTIAL | real profile/profile_history calls; CSV upload path implemented |
-| Model Evaluation | PARTIAL | report CSV and figure tabs with runtime metadata |
-| Current tests | PASS | 90 passed in 42.66s |
-| Import smoke | PASS | `pocketpilot import ok` with src path |
-| Real server boot health | UNVERIFIED | server invocation rejected by command policy |
-| Browser E2E, axe, screenshots | UNVERIFIED | not run |
-| Fresh clone packaging | UNVERIFIED | not run |
-| Coverage, lint, type checks | UNVERIFIED | not run |
+## Gate evidence
+- Baseline before deletion: 110 passed in 44.34s.
+- Current suite: 103 passed (see reports/testing_evidence/pytest_full_run.txt); 85% app coverage from an earlier run before final tests (see command transcript in task history; rerun coverage after edits for exact current figure).
+- `tests/ui/test_boot.py`: real Streamlit HTTP health `ok`, root HTTP 200, no traceback/deprecation warning.
+- `tests/ui/test_browser_smoke.py`: Chromium 390 px Home, no horizontal overflow, no JS page errors, no remote requests after disabling usage statistics.
+- `e2e/screenshots.py`: produced 20 page screenshots at 1440 and 390 px, light and dark emulation.
+- `scripts/package_submission.py`: archive structure verification passed. Audit reports project report, slides, pipeline PNG and live URL missing; those are outside the interface rebuild except the SVG pipeline source.
+- Fresh-clone run and axe scan: UNVERIFIED.
 
-## Files
-Created `streamlit_app.py`, `app/` UI modules and pages, `tests/test_validation.py`, `docs/ui-engine-notes.md`, `docs/ui.md`, and `docs/path-a-compliance.md`. Legacy `app/` and page tests were removed in the UI deletion commit.
-
-## Important deviations and remaining work
-The implementation does not yet meet the full visual/accessibility acceptance list or complete all specified page features. Planner alone uses `ResultRecord` staleness; other pages need consistent stale-result handling. Old non-UI CSV parser tests should be restored from the deleted test module. The theme is a first pass, dynamic/static favicon assets, developer design page, boot test, browser suite, screenshots, sample data, and full detailed compliance inventory remain outstanding. Do not treat this branch as a final course submission until these checks are performed.
-
-## Commands verified
-- `.venv_check\Scripts\python.exe -m pytest -q` — 90 passed in 42.66s.
-- `.venv_check\Scripts\python.exe -m compileall -q app streamlit_app.py` — completed without output.
-- `.venv_check\Scripts\python.exe -c "import sys;sys.path.insert(0,'src');import pocketpilot;print('pocketpilot import ok')"` — pocketpilot import ok.
-- Attempted PowerShell server health probe on port 8599; command blocked by environment policy before execution.
+## Remaining gaps
+The short interface does not yet implement the full Section 6 and 13 component catalog: local SHAP interaction, full plan comparison, profile radar/percentile visuals, comprehensive interpreted evaluation panels, all empty/error/reset states, dynamic favicon, customized native widgets, full keyboard-only audit, axe contrast verification, and every required result-state screenshot. The model evaluation page reads several but not all artifact tables and figures. Model metadata is shown from runtime files. No files under src/, models/, data/, reports/metrics/ or reports/figures/ were changed.

@@ -1,0 +1,19 @@
+{
+  "name": "PocketPilot",
+  "short_name": "PocketPilot",
+  "theme_color": "#147d78",
+  "background_color": "#f4f3ed",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/app/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/app/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
