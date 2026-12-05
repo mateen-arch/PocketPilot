@@ -1,8 +1,11 @@
+from app.components.themed_table import render_table
 """Read-only model evaluation from repository-generated artifacts."""
 from pathlib import Path
 import json
+import html
 import pandas as pd
 import streamlit as st
+from app.insights.theme_figures import themed_figure_bytes
 st.session_state['_pp_active_page']='p4_'
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -29,8 +32,8 @@ def show_table(filename,caption):
         st.error(f'Evidence file not found: reports/metrics/{filename}. Regenerate it with the project evaluation scripts in scripts/.')
         return None
     frame=read_csv(filename)
-    st.caption(caption)
-    st.dataframe(frame,hide_index=True,width='stretch')
+    st.markdown(f'<p style="color:var(--ink)">{html.escape(caption)}</p>',unsafe_allow_html=True)
+    render_table(frame,hide_index=True)
     return frame
 
 def show_figure(filename,caption):
@@ -38,7 +41,10 @@ def show_figure(filename,caption):
     if not path.is_file():
         st.error(f'Evidence figure not found: reports/figures/{filename}. Regenerate it with the project evaluation scripts in scripts/.')
         return
-    st.image(str(path),caption=f'{caption} Image description: {caption}',width='stretch')
+    active_theme=getattr(st.context,'theme',{}) or {}
+    dark=active_theme.get('type')=='dark' or st.session_state.get('dark_mode',False)
+    st.image(themed_figure_bytes(path.read_bytes(),dark),alt=caption,width='stretch')
+    st.markdown(f'<p style="color:var(--ink)">{html.escape(caption)}</p>',unsafe_allow_html=True)
 
 def regression(task,label,unit,metadata):
     st.subheader(label)
@@ -60,8 +66,8 @@ def regression(task,label,unit,metadata):
 
 def render():
     st.title('Model Evaluation')
-    st.caption('Evidence and measured performance from the training and evaluation outputs. Lower error is better; interval coverage measures uncertainty calibration.')
-    tabs=st.tabs(['Dataset & limits','Regression models','Explainability','Profiles','Risk layer','What-if planner','Testing'])
+    st.markdown('<p style="color:var(--ink)">Evidence and measured performance from the training and evaluation outputs. Lower error is better; interval coverage measures uncertainty calibration.</p>',unsafe_allow_html=True)
+    tabs=st.tabs(['Dataset & limits','Regression models','Explainability','Profiles','Risk layer','What-if planner','Testing','Lab evaluation'])
     metadata=read_json()
     with tabs[0]:
         st.subheader('Dataset and limitations')
@@ -107,7 +113,7 @@ def render():
             percentiles=sorted(all_risk['budget_percentile'].dropna().unique().tolist())
             chosen=st.select_slider('Budget percentile',options=percentiles,key='risk_p_filter')
             st.caption('Classification precision, recall, F1 and Brier score depend on the selected budget percentile.')
-            st.dataframe(all_risk[all_risk['budget_percentile']==chosen],hide_index=True,width='stretch')
+            render_table(all_risk[all_risk['budget_percentile']==chosen],hide_index=True)
         else:
             all_risk=pd.DataFrame();st.error('Evidence file not found: reports/metrics/risk_classification.csv. Regenerate it with the project risk evaluation script.')
         show_table('risk_calibration.csv','Predicted overrun probabilities compared with observed rates.')
@@ -134,5 +140,23 @@ def render():
             st.subheader(title)
             try:st.code(read_text(path)[-12000:])
             except OSError:st.error(f'Evidence file not found: {path}. Regenerate it with `python scripts/save_test_evidence.py` or `python scripts/check_fresh_clone.py`.')
+    with tabs[7]:
+        st.write('Seeded extension evaluations are read from ext_*.csv evidence. They use held-out rows and injected synthetic bias; they do not establish personal validation.')
+        recovery=show_table('ext_calibration_recovery.csv','Personal-factor error and bootstrap coverage by injected bias and history length.')
+        if recovery is not None and not recovery.empty:
+            st.write(f"Across these settings, mean absolute factor error averaged {recovery['mean_abs_factor_error'].mean():.3f}; bootstrap coverage ranged {recovery['bootstrap_90_coverage'].min():.0%}–{recovery['bootstrap_90_coverage'].max():.0%}.")
+        trust=show_table('ext_trust_validity.csv','Held-out MAE and RMSE grouped by transparent trust label; label is not an accuracy guarantee.')
+        if trust is not None and not trust.empty:
+            low=trust[trust.trust_label=='Low'];high=trust[trust.trust_label=='High']
+            if low.empty or high.empty:st.write('This test split has too few cases in Low or High to compare error ordering.')
+            else:
+                supported=all(float(low[low.task==task].mae.iloc[0])>float(high[high.task==task].mae.iloc[0]) for task in ('battery','data') if not low[low.task==task].empty and not high[high.task==task].empty)
+                st.write('Low-label cases had larger errors in both resources on this split.' if supported else 'The claim that Low-label cases have larger errors is not supported on this split; labels communicate domain and nearby-example support only.')
+        sens=show_table('ext_sensitivity_sanity.csv','Share of held-out examples where a +20% screen-time input increased predicted battery mAh.')
+        if sens is not None and not sens.empty:
+            row=sens.iloc[0];st.write(f"The battery prediction increased in {row['positive_response_share']:.0%} of tested rows; median change was {row['median_delta_mah']:.1f} mAh.")
+        interval=show_table('ext_interval_honesty.csv','Standard and personal-factor-adjusted 90% interval coverage under injected bias.')
+        if interval is not None and not interval.empty:
+            d=float(interval['difference'].mean());st.write(f"Across simulated users, calibrated interval coverage was {abs(d):.1%} {'higher' if d>0 else 'lower' if d<0 else 'the same as'} standard coverage on average. This is a simulation check, not per-user evidence.")
 
 render()

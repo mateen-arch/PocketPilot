@@ -108,12 +108,15 @@ Run locally from the project root using Python 3.12 (tested on 3.12.10):
 streamlit run streamlit_app.py
 ```
 
-The application provides five interactive modules in Streamlit navigation:
+The application provides six interactive modules in Streamlit navigation:
 - **Home**: Project overview, system status, dataset summaries, limitations, and prototype disclaimer.
 - **Daily Phone Planner**: Forecast-driven resource management, battery survival estimation, 3 risk gauges, and minimal intervention plans.
 - **Will I Make It**: Goal-based battery survival estimation with remedial what-if scenario recommendations.
 - **Digital Use Profile**: Retrospective observed usage profiling (manual entry or multi-day CSV history) and centroid comparisons.
-- **Model Evaluation**: Read-only runtime metrics, residual analysis, SHAP stability, planner evaluation, and test audits.
+- **Personal Fit**: Retrospective history back-test, shrunk personal factors with bootstrap ranges, unusual-day flags and a budget report card. Personalised results remain separate from the standard model outputs.
+- **Model Evaluation**: Read-only runtime metrics, residual analysis, SHAP stability, planner evaluation, test audits and seeded Lab evaluation evidence.
+
+Planner results also include a live what-if simulator, model sensitivity, training-domain support checks, a public-scenario cost/success frontier, pipeline trace and deterministic briefing. The simulator does not run the planner search while sliders move. Scenario comparisons, monthly data pacing estimates and one-page PDF/JSON exports are available from the result panels.
 
 ### Development checks and design evidence
 
@@ -125,6 +128,8 @@ python -m playwright install chromium
 npm install --no-save axe-core
 python -m pytest -q --cov=app --cov-report=term
 python e2e/screenshots.py
+python scripts/make_sample_history.py
+python scripts/evaluate_extensions.py
 python e2e/planner_screenshots.py
 python scripts/make_icons.py
 ```
@@ -151,4 +156,4 @@ Checklist for deploying the application to Streamlit Community Cloud:
 
 The interface is routed from `streamlit_app.py`. Run with `streamlit run streamlit_app.py`. Run tests with `python -m pytest -q`; run the real boot/browser checks with `python -m pytest tests/ui -q` after installing `requirements-dev.txt` and a compatible Chromium browser. Regenerate local icons with `python scripts/make_icons.py`; capture page screenshots with `python e2e/screenshots.py`.
 
-Forecast and goal pages use the shared inference predictor. Digital Use Profile is retrospective only. Evaluation reads `reports/metrics` and `reports/figures`. Known limits: daily data are simulated aggregates, SHAP attribution is not causal, Wi-Fi and power-saving effects are assumptions, and drain is spread across assumed waking hours.
+Forecast and goal pages use the shared inference predictor. Digital Use Profile and Personal Fit are retrospective; Personal Fit calibration is a post-processing estimate with shrinkage and bootstrap uncertainty. Evaluation reads `reports/metrics` and `reports/figures`, including `ext_*.csv`. Known limits: daily data are simulated aggregates, SHAP and sensitivity describe model response rather than cause, Wi-Fi and power-saving effects are assumptions, and drain is spread across assumed waking hours. See [docs/lab.md](docs/lab.md), [docs/lab-engine-notes.md](docs/lab-engine-notes.md) and [docs/demo-script-lab.md](docs/demo-script-lab.md).
