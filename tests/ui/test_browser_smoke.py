@@ -51,6 +51,15 @@ def test_local_chromium_navigation_and_mobile_layout():
                 page.add_script_tag(path=str(axe_path))
                 violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>v.id)}")
                 assert not violations,('Goal result state',violations)
+            href=page.get_by_role('link',name='Digital Use Profile').get_attribute('href')
+            page.goto(href,wait_until='domcontentloaded')
+            page.get_by_role('tab',name='CSV history').click()
+            page.locator('input[type="file"]').set_input_files(str(ROOT/'docs'/'sample_history.csv'))
+            page.get_by_text('Average profile').wait_for(timeout=30000)
+            if axe_path.exists():
+                page.add_script_tag(path=str(axe_path))
+                violations=page.evaluate("async()=>{const r=await axe.run(document);return r.violations.filter(v=>['serious','critical'].includes(v.impact)).map(v=>v.id)}")
+                assert not violations,('Profile history state',violations)
             assert not remotes and not errors,(remotes,errors)
             browser.close()
     finally:

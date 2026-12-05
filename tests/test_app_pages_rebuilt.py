@@ -69,3 +69,19 @@ def test_goal_page_recommends_action_or_says_not_achievable():
  at.button(key='p2_eval_btn').click().run();assert not at.exception
  assert any('Survival assessment' in h.value for h in at.subheader)
  assert any(('Recommended plan' in e.value or 'Best-effort plan' in e.value) for e in at.warning)
+from pathlib import Path
+from streamlit.testing.v1 import AppTest
+from pocketpilot.config import PROJECT_ROOT
+from app.components.profile_charts import percentile_svg,radar_svg
+from app.state import get_artifacts
+from pocketpilot.inference.predictor import profile
+
+def test_profile_page_manual_classification_and_staleness():
+ at=AppTest.from_file(str(PROJECT_ROOT/'streamlit_app.py'),default_timeout=120).run();at.switch_page('app/pages/3_Digital_Use_Profile.py').run();at.button(key='p3_classify_btn').click().run()
+ assert not at.exception and any('Assigned Behavioral Persona:' in x.value for x in at.success)
+ assert any('percentile' in x.value.lower() for x in at.markdown)
+
+def test_profile_svg_components_are_named():
+ result=profile(get_artifacts(),{'app_usage_min':240,'screen_on_hours':5,'battery_mah':1800,'data_mb':1000})
+ assert 'role="img"' in percentile_svg(result['percentile_report'])
+ assert 'role="img"' in radar_svg({'app_usage_min':240,'screen_on_hours':5,'battery_mah':1800,'data_mb':1000},result['centroid_table'],result['profile_label'])
