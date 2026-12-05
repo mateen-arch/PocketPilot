@@ -1,3 +1,4 @@
+from app.components.themed_table import render_table
 import streamlit as st
 st.session_state['_pp_active_page']='p3_'
 import pandas as pd
@@ -34,7 +35,7 @@ with manual:
         result=record.engine_result;label=result['profile_label']
         st.subheader('Assigned profile')
         st.success(f'Assigned Behavioral Persona: {label}')
-        st.info('Profiles describe usage intensity in simulated reference data and are not a health or addiction assessment.')
+        st.info('Profiles are neutral labels describing observed usage intensity only; they do not judge the person.')
         st.markdown('### Percentile position')
         st.markdown(percentile_svg(result['percentile_report']),unsafe_allow_html=True)
         st.caption('Percentiles compare each observed value with the processed training reference distribution.')
@@ -42,7 +43,7 @@ with manual:
         st.markdown(radar_svg(record.inputs_snapshot,result['centroid_table'],label),unsafe_allow_html=True)
         compare=result['centroid_table'].copy()
         compare.loc['Your observed day']=[record.inputs_snapshot[m] for m in compare.columns]
-        st.table(compare,width='stretch')
+        render_table(compare)
         st.caption('The radar scales each measure against its highest value in the displayed comparison; the table shows original units.')
 with history:
     st.write('Upload daily aggregates. Required columns are app_usage_min, screen_on_hours, battery_mah and data_mb. An optional date column is accepted.')
@@ -56,10 +57,10 @@ with history:
             st.markdown(percentile_svg(result['average_profile']['percentile_report']),unsafe_allow_html=True)
             st.subheader('Share of days by profile')
             shares=pd.DataFrame([{'Persona':name,'Share of days':share} for name,share in result['label_shares'].items()])
-            st.table(shares,width='stretch')
+            render_table(shares)
             labels=pd.DataFrame({'Date':frame['date'] if 'date' in frame.columns else range(1,len(frame)+1),'Persona':result['row_labels']})
             st.subheader('Daily profile labels')
-            st.table(labels,width='stretch')
+            render_table(labels)
             st.download_button('Download row labels',labels.to_csv(index=False),file_name='pocketpilot_profile_labels.csv',mime='text/csv')
             metric_cols=['app_usage_min','screen_on_hours','battery_mah','data_mb']
             date_col='date' if 'date' in frame.columns else None
@@ -72,7 +73,7 @@ with history:
             fig.update_layout(height=620,legend_title_text='Neutral profile label')
             st.plotly_chart(fig,width='stretch')
             with st.expander('Rows and profile assignments'):
-                st.table(pd.concat([frame.reset_index(drop=True),pd.DataFrame({'Persona':result['row_labels'],'Cluster':result['cluster_ids']})],axis=1),width='stretch')
+                render_table(pd.concat([frame.reset_index(drop=True),pd.DataFrame({'Persona':result['row_labels'],'Cluster':result['cluster_ids']})],axis=1))
         except ValueError as error:
             st.error(f'Could not read this history: {error}')
-st.info('Profiles describe usage intensity in simulated reference data and are not a health or addiction assessment.')
+st.info('Profiles are neutral labels describing observed usage intensity only; they do not judge the person.')

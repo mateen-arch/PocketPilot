@@ -6,6 +6,7 @@ PAGE_SPECS=[
  ('app/pages/1_Daily_Phone_Planner.py','Daily Phone Planner'),
  ('app/pages/2_Will_I_Make_It.py','Will I Make It'),
  ('app/pages/3_Digital_Use_Profile.py','Digital Use Profile'),
+ ('app/pages/5_Personal_Fit.py','Personal Fit'),
  ('app/pages/4_Model_Evaluation.py','Model Evaluation'),
 ]
 def design_enabled(value):return value=='1'

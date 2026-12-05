@@ -93,4 +93,18 @@ def test_model_evaluation_shows_interpreted_metric_tabs():
  assert 'lowest selected test MAE' in text and 'mean baseline' in text
  headings=' '.join(x.value for x in at.subheader)
  assert all(x in headings for x in ('Battery Drain','Data Consumption','Screen Time'))
- assert len(at.table)>=10
+ assert sum('pp-table-region' in x.value for x in at.markdown)>=10
+
+def test_personal_fit_synthetic_history_contract():
+ from app.insights.calibration import personal_fit
+ from pocketpilot.inference.validation import parse_history_csv
+ at=AppTest.from_file(str(PROJECT_ROOT/'streamlit_app.py'),default_timeout=150).run();at.switch_page('app/pages/5_Personal_Fit.py').run()
+ raw=(PROJECT_ROOT/'docs'/'sample_history_biased.csv').read_bytes()
+ at.file_uploader(key='p5_history').set_value(('synthetic.csv',raw,'text/csv'))
+ at.button(key='p5_run_btn').click().run()
+ assert not at.exception and not at.error
+ assert any('Back-test across 21 days' in x.value for x in at.subheader)
+ result=personal_fit(get_artifacts(),parse_history_csv(raw),'Google Pixel 5',45,{'battery_mah':1800.,'data_mb':1000.,'screen_hours':6.})
+ assert len(result['unusual_days'])>=1
+ assert result['budget_counts']['battery']==int((result['history']['battery_mah']>1800).sum())
+ assert 'pp_personal_factors' in at.session_state

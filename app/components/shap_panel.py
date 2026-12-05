@@ -1,6 +1,7 @@
 """Opt-in local SHAP explanations; the library import stays off initial paint."""
 import pandas as pd
 import streamlit as st
+from app.components.themed_table import render_table
 
 def render_shap_panel(artifacts,inputs):
     st.caption('SHAP attributes the fitted model output; it does not establish real-world causes. Usage inputs are strongly correlated.')
@@ -16,5 +17,5 @@ def render_shap_panel(artifacts,inputs):
                     result=explain_one(artifacts['pipelines'][key],pd.DataFrame([row]),top_k=5)
                     st.caption(f"Model output: {result['prediction']:.2f} {unit} · baseline: {result['base_value']:.2f} {unit}")
                     frame=pd.DataFrame([{'Feature':c[0],'Input value':str(c[1]),'SHAP contribution':c[2]} for c in result['contributions']])
-                    st.dataframe(frame,hide_index=True)
+                    render_table(frame,hide_index=True,label=f'{label} local SHAP contributions')
                 except ValueError as exc:st.info(f'Local explanation unavailable: {exc}')
